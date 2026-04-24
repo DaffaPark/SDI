@@ -1,0 +1,29 @@
+# Environment
+.env
+
+# Uploaded files
+storage/
+public/storage/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+Desktop.ini
+
+# Go build artifacts
+*.exe
+*.test
+*.out
+
+# Node modules (jika ada)
+node_modules/
+
+# Laravel
+vendor/
+storage/framework/cache/data/
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
