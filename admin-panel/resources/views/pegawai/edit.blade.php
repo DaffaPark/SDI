@@ -104,4 +104,16 @@
 <hr>
 <h4>JSON Data</h4>
 <pre>{{ json_encode($pegawai, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) }}</pre>
+
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const dateFields = ['tgl_lahir', 'tmt', 'pensiun'];
+        dateFields.forEach(field => {
+            const input = this.querySelector(`[name="${field}"]`);
+            if (input && input.value && input.value.includes('-') && !input.value.includes('T')) {
+                input.value = input.value + 'T00:00:00Z';
+            }
+        });
+    });
+</script>
 @endsection

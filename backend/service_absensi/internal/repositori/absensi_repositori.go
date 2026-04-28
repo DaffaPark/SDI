@@ -68,3 +68,37 @@ func (r *AbsensiRepositori) AmbilRekapBulanan(idPegawai uint, bulan, tahun int) 
         "alpa":      rekap.Alpa,
     }, err
 }
+
+func (r *AbsensiRepositori) AmbilSemuaAdmin(idUnit uint, bulan, tahun int, cari string) ([]model.Absensi, error) {
+	var absensi []model.Absensi
+	query := r.db.Table("pegawai_absensi").
+		Select("pegawai_absensi.*, pegawai.nama_pegawai").
+		Joins("JOIN pegawai ON pegawai.id_pegawai = pegawai_absensi.id_pegawai")
+
+	if idUnit > 0 {
+		query = query.Where("pegawai.id_unit = ?", idUnit)
+	}
+	if bulan > 0 && tahun > 0 {
+		query = query.Where("MONTH(tgl_absen) = ? AND YEAR(tgl_absen) = ?", bulan, tahun)
+	}
+	if cari != "" {
+		query = query.Where("pegawai.nama_pegawai LIKE ? OR pegawai.nik LIKE ?", "%"+cari+"%", "%"+cari+"%")
+	}
+
+	err := query.Order("tgl_absen DESC").Find(&absensi).Error
+	return absensi, err
+}
+
+// UpdateAbsensi memperbarui jam masuk/pulang
+func (r *AbsensiRepositori) UpdateAbsensi(id uint, absensi *model.Absensi) error {
+	return r.db.Model(&model.Absensi{}).Where("id_absensi = ?", id).Updates(absensi).Error
+}
+
+// HapusAbsensi menghapus record absensi
+func (r *AbsensiRepositori) HapusAbsensi(id uint) error {
+	return r.db.Delete(&model.Absensi{}, id).Error
+}
+
+func (r *AbsensiRepositori) TambahManual(absensi *model.Absensi) error {
+	return r.db.Create(absensi).Error
+}

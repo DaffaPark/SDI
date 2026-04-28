@@ -38,10 +38,13 @@ func main() {
 	shiftAdminPengendali := pengendali.NewShiftPengendali(shiftLayanan)
 	jadwalAdminPengendali := pengendali.NewJadwalAdminPengendali(jadwalLayanan)
 
+	absensiAdminLayanan := layanan.NewAbsensiAdminLayanan(absensiRepo)
+	absensiAdminPengendali := pengendali.NewAbsensiAdminPengendali(absensiAdminLayanan)
+
 	app := fiber.New()
 	app.Use(logger.New())
 
-	rute.SetupRute(app, absensiPengendali, jadwalPengendali, shiftAdminPengendali, jadwalAdminPengendali)
+	rute.SetupRute(app, absensiPengendali, jadwalPengendali, shiftAdminPengendali, jadwalAdminPengendali,absensiAdminPengendali)
 
 	log.Printf("Service Absensi berjalan di port %s", konfig.ServerPort)
 	log.Fatal(app.Listen(":" + konfig.ServerPort))

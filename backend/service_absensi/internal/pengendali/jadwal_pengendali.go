@@ -15,18 +15,23 @@ func NewJadwalPengendali(jadwalLayanan *layanan.JadwalLayanan) *JadwalPengendali
 	return &JadwalPengendali{jadwalLayanan: jadwalLayanan}
 }
 
+// internal/pengendali/jadwal_pengendali.go
 func (p *JadwalPengendali) AmbilJadwalHariIni(c *fiber.Ctx) error {
-	idPegawaiStr := c.Query("id_pegawai")
-	idPegawai, err := strconv.ParseUint(idPegawaiStr, 10, 32)
-	if err != nil {
-		return c.Status(400).JSON(fiber.Map{"pesan": "ID pegawai tidak valid"})
-	}
+    idPegawaiStr := c.Query("id_pegawai")
+    idPegawai, err := strconv.ParseUint(idPegawaiStr, 10, 32)
+    if err != nil || idPegawai == 0 {
+        return c.Status(400).JSON(fiber.Map{"pesan": "ID pegawai tidak valid"})
+    }
 
-	jadwal, err := p.jadwalLayanan.AmbilJadwalHariIni(uint(idPegawai))
-	if err != nil {
-		return c.Status(404).JSON(fiber.Map{"pesan": "Tidak ada jadwal hari ini"})
-	}
-	return c.JSON(jadwal)
+    jadwal, err := p.jadwalLayanan.AmbilJadwalHariIni(uint(idPegawai))
+    if err != nil {
+        // Jika data tidak ditemukan, kembalikan null dengan status 200
+        return c.JSON(fiber.Map{
+            "shift": nil,
+            "pesan": "Tidak ada jadwal hari ini",
+        })
+    }
+    return c.JSON(jadwal)
 }
 
 func (p *JadwalPengendali) AmbilJadwalBulanan(c *fiber.Ctx) error {

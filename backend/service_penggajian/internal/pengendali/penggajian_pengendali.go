@@ -34,19 +34,23 @@ func (p *PenggajianPengendali) AmbilSlipGaji(c *fiber.Ctx) error {
 }
 
 func (p *PenggajianPengendali) AmbilKompensasi(c *fiber.Ctx) error {
-	idPegawaiStr := c.Query("id_pegawai")
-	tahunStr := c.Query("tahun")
+    idPegawaiStr := c.Query("id_pegawai")
+    tahunStr := c.Query("tahun")
 
-	idPegawai, _ := strconv.ParseUint(idPegawaiStr, 10, 32)
-	tahun, _ := strconv.Atoi(tahunStr)
+    idPegawai, _ := strconv.ParseUint(idPegawaiStr, 10, 32)
+    tahun, _ := strconv.Atoi(tahunStr)
 
-	if idPegawai == 0 || tahun == 0 {
-		return c.Status(400).JSON(fiber.Map{"pesan": "Parameter tidak lengkap"})
-	}
+    if idPegawai == 0 || tahun == 0 {
+        return c.Status(400).JSON(fiber.Map{"pesan": "Parameter tidak lengkap"})
+    }
 
-	kompensasi, err := p.layanan.AmbilKompensasi(uint(idPegawai), tahun)
-	if err != nil {
-		return c.Status(500).JSON(fiber.Map{"pesan": "Gagal mengambil data kompensasi"})
-	}
-	return c.JSON(kompensasi)
+    kompensasi, total, err := p.layanan.AmbilKompensasi(uint(idPegawai), tahun)
+    if err != nil {
+        return c.Status(500).JSON(fiber.Map{"pesan": "Gagal mengambil data kompensasi"})
+    }
+
+    return c.JSON(fiber.Map{
+        "data":  kompensasi,
+        "total": total,
+    })
 }

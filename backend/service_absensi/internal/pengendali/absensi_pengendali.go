@@ -3,7 +3,7 @@ package pengendali
 import (
 	"service_absensi/internal/layanan"
 	"strconv"
-
+	"log"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -22,20 +22,27 @@ type AbsenRequest struct {
 }
 
 func (p *AbsensiPengendali) AbsenMasuk(c *fiber.Ctx) error {
-	var req AbsenRequest
-	if err := c.BodyParser(&req); err != nil {
-		return c.Status(400).JSON(fiber.Map{"pesan": "Format request tidak valid"})
-	}
+    var req AbsenRequest
+    if err := c.BodyParser(&req); err != nil {
+        log.Printf("DEBUG AbsenMasuk - Gagal parsing body: %v", err)
+        return c.Status(400).JSON(fiber.Map{"pesan": "Format request tidak valid", "error": err.Error()})
+    }
 
-	if req.IDPegawai == 0 {
-		return c.Status(400).JSON(fiber.Map{"pesan": "ID pegawai wajib diisi"})
-	}
+    // 🔍 Debug: cetak isi yang diterima
+    log.Printf("DEBUG AbsenMasuk - Diterima: id_pegawai=%d, lat=%f, long=%f", req.IDPegawai, req.Latitude, req.Longitude)
 
-	absensi, err := p.absensiLayanan.AbsenMasuk(req.IDPegawai, req.Latitude, req.Longitude)
-	if err != nil {
-		return c.Status(400).JSON(fiber.Map{"pesan": err.Error()})
-	}
-	return c.Status(201).JSON(absensi)
+    if req.IDPegawai == 0 {
+        log.Printf("DEBUG AbsenMasuk - id_pegawai kosong")
+        return c.Status(400).JSON(fiber.Map{"pesan": "ID pegawai wajib diisi"})
+    }
+
+    absensi, err := p.absensiLayanan.AbsenMasuk(req.IDPegawai, req.Latitude, req.Longitude)
+    if err != nil {
+        log.Printf("DEBUG AbsenMasuk - Layanan error: %v", err)
+        return c.Status(400).JSON(fiber.Map{"pesan": err.Error()})
+    }
+
+    return c.Status(201).JSON(absensi)
 }
 
 func (p *AbsensiPengendali) AbsenPulang(c *fiber.Ctx) error {

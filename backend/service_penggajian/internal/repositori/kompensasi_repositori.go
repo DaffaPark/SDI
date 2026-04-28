@@ -13,14 +13,29 @@ func NewKompensasiRepositori(db *gorm.DB) *KompensasiRepositori {
 	return &KompensasiRepositori{db: db}
 }
 
-// AmbilSemuaByPegawai mengambil semua kompensasi untuk pegawai tertentu dalam tahun tertentu
-func (r *KompensasiRepositori) AmbilByPegawai(jenisTabel string, idPegawai uint, tahun int) ([]model.Kompensasi, error) {
-    var kompensasi []model.Kompensasi
-    err := r.db.Table(jenisTabel).
-        Where("id_pegawai = ? AND tahun = ?", idPegawai, tahun).
-        Order("bulan DESC").
-        Find(&kompensasi).Error
-    return kompensasi, err
+func (r *KompensasiRepositori) AmbilByPegawai(jenisTabel string, idPegawai uint, tahun int, cari string, batas, halaman int) ([]model.Kompensasi, int64, error) {
+	var kompensasi []model.Kompensasi
+	var total int64
+
+	query := r.db.Table(jenisTabel).
+		Select(jenisTabel+".*, pegawai.nama_pegawai").
+		Joins("JOIN pegawai ON pegawai.id_pegawai = " + jenisTabel + ".id_pegawai")
+
+	if idPegawai > 0 {
+		query = query.Where(jenisTabel+".id_pegawai = ?", idPegawai)
+	}
+	if tahun > 0 {
+		query = query.Where(jenisTabel+".tahun = ?", tahun)
+	}
+	if cari != "" {
+		query = query.Where("pegawai.nama_pegawai LIKE ? OR pegawai.nik LIKE ?", "%"+cari+"%", "%"+cari+"%")
+	}
+
+	query.Count(&total)
+
+	offset := (halaman - 1) * batas
+	err := query.Offset(offset).Limit(batas).Order(jenisTabel + ".bulan DESC").Find(&kompensasi).Error
+	return kompensasi, total, err
 }
 
 

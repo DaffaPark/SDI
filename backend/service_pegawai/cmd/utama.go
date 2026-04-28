@@ -9,7 +9,7 @@ import (
 	"service_pegawai/internal/pengendali"
 	"service_pegawai/internal/repositori"
 	"service_pegawai/internal/rute"
-
+	"service_pegawai/internal/keycloak"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 )
@@ -19,6 +19,11 @@ func main() {
 	konfig, err := konfigurasi.MuatKonfigurasi()
 	if err != nil {
 		log.Fatal("Gagal memuat konfigurasi:", err)
+	}
+
+	kClient := keycloak.NewKeycloakClient()
+	if err := kClient.LoginAdmin(); err != nil {
+		log.Fatal("Gagal login admin Keycloak:", err)
 	}
 
 	// Muat konfigurasi Keycloak
@@ -35,7 +40,7 @@ func main() {
 	bidangRepo := repositori.NewBidangRepositori(basisdata.DB)
 	departemenRepo := repositori.NewDepartemenRepositori(basisdata.DB)
 
-	pegawaiLayanan := layanan.NewPegawaiLayanan(pegawaiRepo)
+	pegawaiLayanan := layanan.NewPegawaiLayanan(pegawaiRepo, kClient)
 	unitLayanan := layanan.NewUnitLayanan(unitRepo)
 	jabatanLayanan := layanan.NewJabatanLayanan(jabatanRepo)
 	bidangLayanan := layanan.NewBidangLayanan(bidangRepo)
@@ -51,11 +56,22 @@ func main() {
 	statusKerjaLayanan := layanan.NewStatusKerjaLayanan(statusKerjaRepo)
 	statusKerjaPengendali := pengendali.NewStatusKerjaPengendali(statusKerjaLayanan)
 
+	jadwalLayanan := layanan.NewJadwalLayanan(pegawaiRepo)
+	jadwalAdminPengendali := pengendali.NewJadwalAdminPengendali(jadwalLayanan)
+
+	userRepo := repositori.NewUserRepositori(basisdata.DB)
+	userLayanan := layanan.NewUserLayanan(userRepo)
+	userPengendali := pengendali.NewUserPengendali(userLayanan)
+
+	userLevelRepo := repositori.NewUserLevelRepositori(basisdata.DB)
+	userLevelLayanan := layanan.NewUserLevelLayanan(userLevelRepo)
+	userLevelPengendali := pengendali.NewUserLevelPengendali(userLevelLayanan)
+
 	// Setup Fiber dan Rute
 	app := fiber.New()
 	app.Use(logger.New())
 
-	rute.SetupRute(app, pegawaiPengendali, unitPengendali, jabatanPengendali, bidangPengendali, departemenPengendali, statusKerjaPengendali)
+	rute.SetupRute(app, pegawaiPengendali, unitPengendali, jabatanPengendali, bidangPengendali, departemenPengendali, statusKerjaPengendali, jadwalAdminPengendali, userPengendali, userLevelPengendali)
 	// Jalankan server
 	log.Printf("Server berjalan di port %s", konfig.ServerPort)
 	log.Fatal(app.Listen(":" + konfig.ServerPort))

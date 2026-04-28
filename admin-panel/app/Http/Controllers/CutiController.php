@@ -8,23 +8,45 @@ use Illuminate\Http\Request;
 class CutiController extends Controller
 {
     protected $api;
-    public function __construct(ApiService $api) { $this->api = $api; }
+
+    public function __construct(ApiService $api)
+    {
+        $this->api = $api;
+    }
 
     public function index(Request $request)
     {
-        $pengajuan = $this->api->get('/admin/cuti/pengajuan?' . http_build_query($request->all()));
+        $query = http_build_query($request->only(['status', 'bulan', 'tahun']));
+        $pengajuan = $this->api->get('/admin/cuti/pengajuan?' . $query);
         return view('cuti.index', compact('pengajuan'));
     }
 
-    public function setujui($id)
+    public function setujui($id, Request $request)
     {
-        $this->api->put('/cuti/approval/' . $id . '/setujui', []);
-        return back()->with('success', 'Pengajuan disetujui');
+        // Asumsikan ID approver diambil dari session atau input
+        $idApprover = session('id_pegawai', 1); // Ganti dengan ID approver sesungguhnya
+        try {
+            $this->api->put('/cuti/approval/' . $id . '/setujui', [
+                'id_approver' => $idApprover,
+                'catatan' => $request->catatan ?? 'Disetujui via sistem',
+            ]);
+            return back()->with('success', 'Pengajuan disetujui');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Gagal menyetujui: ' . $e->getMessage());
+        }
     }
 
-    public function tolak($id)
+    public function tolak($id, Request $request)
     {
-        $this->api->put('/cuti/approval/' . $id . '/tolak', []);
-        return back()->with('success', 'Pengajuan ditolak');
+        $idApprover = session('id_pegawai', 1);
+        try {
+            $this->api->put('/cuti/approval/' . $id . '/tolak', [
+                'id_approver' => $idApprover,
+                'catatan' => $request->catatan ?? 'Ditolak via sistem',
+            ]);
+            return back()->with('success', 'Pengajuan ditolak');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Gagal menolak: ' . $e->getMessage());
+        }
     }
 }

@@ -18,22 +18,34 @@ func NewKompensasiPengendali(layanan *layanan.KompensasiLayanan) *KompensasiPeng
 
 // AmbilSemua menangani request GET /kompensasi?jenis=remunerasi&id_pegawai=1&tahun=2025
 func (p *KompensasiPengendali) AmbilSemua(c *fiber.Ctx) error {
-	jenis := c.Query("jenis")
+	jenis := c.Query("jenis", "remunerasi")
 	idPegawaiStr := c.Query("id_pegawai")
 	tahunStr := c.Query("tahun")
+	cari := c.Query("cari")
+	batasStr := c.Query("batas", "50")
+	halamanStr := c.Query("halaman", "1")
 
 	idPegawai, _ := strconv.ParseUint(idPegawaiStr, 10, 32)
 	tahun, _ := strconv.Atoi(tahunStr)
+	batas, _ := strconv.Atoi(batasStr)
+	halaman, _ := strconv.Atoi(halamanStr)
 
-	if jenis == "" || idPegawai == 0 || tahun == 0 {
-		return c.Status(400).JSON(fiber.Map{"pesan": "Parameter tidak lengkap"})
+	// Jika tidak ada filter, kembalikan array kosong
+	if idPegawai == 0 && tahun == 0 && cari == "" {
+		return c.JSON(fiber.Map{"data": []interface{}{}, "total": 0})
 	}
 
-	data, err := p.layanan.AmbilSemuaByPegawai(jenis, uint(idPegawai), tahun)
+	data, total, err := p.layanan.AmbilSemuaByPegawai(jenis, uint(idPegawai), tahun, cari, batas, halaman)
 	if err != nil {
 		return c.Status(400).JSON(fiber.Map{"pesan": err.Error()})
 	}
-	return c.JSON(data)
+
+	return c.JSON(fiber.Map{
+		"data":    data,
+		"total":   total,
+		"halaman": halaman,
+		"batas":   batas,
+	})
 }
 
 // AmbilByID menangani request GET /kompensasi/:id?jenis=remunerasi

@@ -15,6 +15,9 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('jadwal.index') }}">Jadwal</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('cuti.index') }}">Cuti</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('kompensasi.index') }}">Kompensasi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('absensi.index') }}">Absensi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('user.index') }}">Akun Pengguna</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('sync.index') }}">Sync Keycloak</a></li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Master</a>
                         <ul class="dropdown-menu">
@@ -38,6 +41,7 @@
     <div class="container mt-4">
         @yield('content')
     </div>
+    @stack('scripts')
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -100,4 +100,16 @@
     <button type="submit" class="btn btn-success">Simpan</button>
     <a href="{{ route('pegawai.index') }}" class="btn btn-secondary">Batal</a>
 </form>
+
+<script>
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const dateFields = ['tgl_lahir', 'tmt', 'pensiun'];
+        dateFields.forEach(field => {
+            const input = this.querySelector(`[name="${field}"]`);
+            if (input && input.value && input.value.includes('-') && !input.value.includes('T')) {
+                input.value = input.value + 'T00:00:00Z';
+            }
+        });
+    });
+</script>
 @endsection

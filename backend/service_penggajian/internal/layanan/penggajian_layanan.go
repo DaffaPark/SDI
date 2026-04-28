@@ -18,8 +18,8 @@ func (l *PenggajianLayanan) AmbilSlipGaji(idPegawai uint, tahun int) ([]model.Sl
 	return l.slipRepo.AmbilByPegawai(idPegawai, tahun)
 }
 
-func (l *PenggajianLayanan) AmbilKompensasi(idPegawai uint, tahun int) ([]model.Kompensasi, error) {
-    return l.kompensasiRepo.AmbilByPegawai("view_pegawai_kompensasi", idPegawai, tahun)
+func (l *PenggajianLayanan) AmbilKompensasi(idPegawai uint, tahun int) ([]model.Kompensasi, int64, error) {
+    return l.kompensasiRepo.AmbilByPegawai("view_pegawai_kompensasi", idPegawai, tahun, "", 1000, 1)
 }
 func (l *PenggajianLayanan) BuatBatchSlip(slips []model.SlipGaji) error {
 	return l.slipRepo.BuatBatch(slips)

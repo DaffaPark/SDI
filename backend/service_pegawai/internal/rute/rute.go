@@ -15,6 +15,9 @@ func SetupRute(
 	bidangPengendali *pengendali.BidangPengendali,
 	departemenPengendali *pengendali.DepartemenPengendali,
 	statusKerjaPengendali *pengendali.StatusKerjaPengendali,
+	jadwalAdminPengendali *pengendali.JadwalAdminPengendali,
+	userPengendali *pengendali.UserPengendali,
+	userLevelPengendali *pengendali.UserLevelPengendali,
 ) {
 	api := app.Group("/api/v1")
 	api.Get("/health", func(c *fiber.Ctx) error { return c.SendString("OK") })
@@ -23,14 +26,34 @@ func SetupRute(
 	pegawai := api.Group("/pegawai")
 	pegawai.Use(middleware.AuthMiddleware())
 	pegawai.Get("/", pegawaiPengendali.AmbilSemua)
+	pegawai.Get("/cari", pegawaiPengendali.CariByNIK)
 	pegawai.Get("/:id", pegawaiPengendali.AmbilBerdasarkanID)
 	pegawai.Post("/", middleware.PerluRole("admin"), pegawaiPengendali.Tambah)
 	pegawai.Put("/:id", middleware.PerluRole("admin"), pegawaiPengendali.Perbarui)
 	pegawai.Delete("/:id", middleware.PerluRole("admin"), pegawaiPengendali.Hapus)
 
+
+
 	// Rute Admin (khusus admin)
 	admin := api.Group("/admin")
 	admin.Use(middleware.AuthMiddleware(), middleware.PerluRole("admin"))
+
+	admin.Post("/sync-keycloak", pegawaiPengendali.SyncKeycloak)
+
+	level := admin.Group("/level")
+	level.Get("/", userLevelPengendali.AmbilSemua)
+
+	jadwalAdmin := admin.Group("/jadwal")
+	jadwalAdmin.Get("/", jadwalAdminPengendali.AmbilSemua)
+	jadwalAdmin.Post("/batch", jadwalAdminPengendali.BuatBatch)
+	jadwalAdmin.Delete("/", jadwalAdminPengendali.Hapus)
+
+	userAdmin := admin.Group("/user")
+	userAdmin.Get("/", userPengendali.AmbilSemua)
+	userAdmin.Get("/:id", userPengendali.AmbilByID)
+	userAdmin.Post("/", userPengendali.Buat)
+	userAdmin.Put("/:id", userPengendali.Perbarui)
+	userAdmin.Delete("/:id", userPengendali.Hapus)
 
 	// Unit
 	unit := admin.Group("/unit")
@@ -71,4 +94,6 @@ func SetupRute(
 	statusKerja.Post("/", statusKerjaPengendali.Buat)
 	statusKerja.Put("/:id", statusKerjaPengendali.Perbarui)
 	statusKerja.Delete("/:id", statusKerjaPengendali.Hapus)
+
+	
 }

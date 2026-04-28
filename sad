@@ -1,0 +1,1 @@
+sekarang kita lengkapi fitur yang ada di admin panel sdi, dilanjutkan ke fitur pada halaman jadwal: 1. halaman crud menampilkan semua data jadwal 2. filter cari pegawai 3. create artinya membuat pengajuan cuti baru untuk pegawai. dimana admin mengisikan nama pegawai, tanggal absen, jam masuk, jam pulang dan keterangan. 4. kemudian edit memiliki field yang sama sepert create

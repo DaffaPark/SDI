@@ -25,12 +25,12 @@ var jenisTabelMap = map[string]string{
 	"jasa_lain":       "pegawai_jasa_lain",
 }
 
-func (l *KompensasiLayanan) AmbilSemuaByPegawai(jenis string, idPegawai uint, tahun int) ([]model.Kompensasi, error) {
-    tabel, ok := jenisTabelMap[jenis]
-    if !ok {
-        return nil, errors.New("jenis kompensasi tidak valid")
-    }
-    return l.repo.AmbilByPegawai(tabel, idPegawai, tahun)  // <-- perbaiki di sini
+func (l *KompensasiLayanan) AmbilSemuaByPegawai(jenis string, idPegawai uint, tahun int, cari string, batas, halaman int) ([]model.Kompensasi, int64, error) {
+	tabel, ok := jenisTabelMap[jenis]
+	if !ok {
+		return nil, 0, errors.New("jenis kompensasi tidak valid")
+	}
+	return l.repo.AmbilByPegawai(tabel, idPegawai, tahun, cari, batas, halaman)
 }
 
 func (l *KompensasiLayanan) AmbilByID(jenis string, id uint) (*model.Kompensasi, error) {
