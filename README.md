@@ -31,7 +31,7 @@ sdi/
 
 🐳 1. Menjalankan Infrastruktur dengan Docker
         1.1. Clone Repository
-            git clone https://github.com/USERNAME/sdi-app.git
+            git clone https://github.com/DaffaPark/SDI.git
             cd sdi-app
         1.2. Jalankan Docker Compose
             docker-compose up -d
