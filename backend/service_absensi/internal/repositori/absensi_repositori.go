@@ -90,8 +90,9 @@ func (r *AbsensiRepositori) AmbilSemuaAdmin(idUnit uint, bulan, tahun int, cari 
 }
 
 // UpdateAbsensi memperbarui jam masuk/pulang
-func (r *AbsensiRepositori) UpdateAbsensi(id uint, absensi *model.Absensi) error {
-	return r.db.Model(&model.Absensi{}).Where("id_absensi = ?", id).Updates(absensi).Error
+func (r *AbsensiRepositori) UpdateAbsensi(id uint, data map[string]interface{}) error {
+    // Hanya update field yang ada di map (jam_masuk, jam_pulang)
+    return r.db.Model(&model.Absensi{}).Where("id_absensi = ?", id).Updates(data).Error
 }
 
 // HapusAbsensi menghapus record absensi

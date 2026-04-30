@@ -38,15 +38,17 @@ func (p *AbsensiAdminPengendali) AmbilSemua(c *fiber.Ctx) error {
 }
 
 func (p *AbsensiAdminPengendali) Update(c *fiber.Ctx) error {
-	id, _ := strconv.ParseUint(c.Params("id"), 10, 32)
-	var absensi model.Absensi
-	if err := c.BodyParser(&absensi); err != nil {
-		return c.Status(400).JSON(fiber.Map{"pesan": "Format data tidak valid"})
-	}
-	if err := p.layanan.Update(uint(id), &absensi); err != nil {
-		return c.Status(500).JSON(fiber.Map{"pesan": "Gagal mengupdate absensi"})
-	}
-	return c.JSON(absensi)
+    id, _ := strconv.ParseUint(c.Params("id"), 10, 32)
+
+    var data map[string]interface{}
+    if err := c.BodyParser(&data); err != nil {
+        return c.Status(400).JSON(fiber.Map{"pesan": "Format data tidak valid"})
+    }
+
+    if err := p.layanan.Update(uint(id), data); err != nil {
+        return c.Status(500).JSON(fiber.Map{"pesan": "Gagal mengupdate absensi"})
+    }
+    return c.JSON(fiber.Map{"pesan": "Absensi berhasil diperbarui"})
 }
 
 func (p *AbsensiAdminPengendali) Hapus(c *fiber.Ctx) error {

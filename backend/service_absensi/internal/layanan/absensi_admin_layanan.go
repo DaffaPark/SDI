@@ -18,8 +18,8 @@ func (l *AbsensiAdminLayanan) AmbilSemuaAdmin(idUnit uint, bulan, tahun int, car
 	return l.repo.AmbilSemuaAdmin(idUnit, bulan, tahun, cari)
 }
 
-func (l *AbsensiAdminLayanan) Update(id uint, absensi *model.Absensi) error {
-	return l.repo.UpdateAbsensi(id, absensi)
+func (l *AbsensiAdminLayanan) Update(id uint, data map[string]interface{}) error {
+    return l.repo.UpdateAbsensi(id, data)
 }
 
 func (l *AbsensiAdminLayanan) Hapus(id uint) error {

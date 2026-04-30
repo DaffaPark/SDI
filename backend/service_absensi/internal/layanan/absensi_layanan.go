@@ -53,10 +53,10 @@ func (l *AbsensiLayanan) AbsenMasuk(idPegawai uint, lat, long float64) (*model.A
     }
 
     // Validasi radius (dinonaktifkan sementara untuk pengujian)
-// jarak := haversine(LatitudeRS, LongitudeRS, lat, long)
-// if jarak > RadiusMeter {
-//     return nil, fmt.Errorf("anda berada di luar area RS (%.0f meter)", jarak)
-// }
+    // jarak := haversine(LatitudeRS, LongitudeRS, lat, long)
+    // if jarak > RadiusMeter {
+    //     return nil, fmt.Errorf("anda berada di luar area RS (%.0f meter)", jarak)
+    // }
 
     // Cek apakah sudah absen
     existing, _ := l.absensiRepo.AmbilAbsensiHariIni(idPegawai)

@@ -30,8 +30,8 @@ type Pegawai struct {
 	Status         uint       `gorm:"column:status;default:1" json:"status"`
 	StatusShift    uint       `gorm:"column:status_shift;default:0" json:"status_shift"`
 	// Field otomatis, tidak perlu diisi via API
-	Dibuat       time.Time `gorm:"column:dibuat;default:CURRENT_TIMESTAMP" json:"-"`
-	Diubah       time.Time `gorm:"column:diubah;default:CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP" json:"-"`
+	Dibuat       time.Time `gorm:"->;column:dibuat" json:"-"`
+Diubah       time.Time `gorm:"->;column:diubah" json:"-"`
 	IDEncrypt    string    `gorm:"column:id_encrypt;default:md5(str)" json:"-"`
 	PetugasEntry uint      `gorm:"column:petugas_entry;default:0" json:"-"`
 }
