@@ -16,6 +16,8 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('karyawan.dashboard') }}">Dashboard</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('karyawan.cuti') }}">Cuti</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('karyawan.slip') }}">Slip Gaji</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('karyawan.pengajuan-absen') }}">Perbaikan Absen</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('karyawan.tukar-dinas') }}">Tukar Dinas</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('logout') }}"
                         onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                         Logout

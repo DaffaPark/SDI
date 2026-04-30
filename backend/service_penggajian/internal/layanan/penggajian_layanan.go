@@ -3,6 +3,7 @@ package layanan
 import (
 	"service_penggajian/internal/model"
 	"service_penggajian/internal/repositori"
+	"errors"
 )
 
 type PenggajianLayanan struct {
@@ -15,7 +16,7 @@ func NewPenggajianLayanan(slipRepo *repositori.SlipGajiRepositori, kompensasiRep
 }
 
 func (l *PenggajianLayanan) AmbilSlipGaji(idPegawai uint, tahun int) ([]model.SlipGaji, error) {
-	return l.slipRepo.AmbilByPegawai(idPegawai, tahun)
+    return l.slipRepo.AmbilByPegawai(idPegawai, tahun)
 }
 
 func (l *PenggajianLayanan) AmbilKompensasi(idPegawai uint, tahun int) ([]model.Kompensasi, int64, error) {
@@ -23,4 +24,13 @@ func (l *PenggajianLayanan) AmbilKompensasi(idPegawai uint, tahun int) ([]model.
 }
 func (l *PenggajianLayanan) BuatBatchSlip(slips []model.SlipGaji) error {
 	return l.slipRepo.BuatBatch(slips)
+}
+func (l *PenggajianLayanan) BuatSlipSingle(slip *model.SlipGaji) error {
+    if slip.NoRek == "" {
+        return errors.New("nomor rekening wajib diisi")
+    }
+    if slip.Tahun == 0 || slip.Bulan == 0 {
+        return errors.New("tahun dan bulan wajib diisi")
+    }
+    return l.slipRepo.BuatSingle(slip)
 }

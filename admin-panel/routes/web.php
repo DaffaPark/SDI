@@ -18,6 +18,8 @@ use App\Http\Controllers\SlipController;
 use App\Http\Controllers\KaryawanController;
 use App\Http\Controllers\SyncController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\TukarDinasController;
+use App\Http\Controllers\PengajuanAbsenController;
 
 // Default redirect
 Route::get('/', fn() => redirect('/login'));
@@ -34,6 +36,12 @@ Route::post('/karyawan/absen/pulang', [KaryawanController::class, 'absenPulang']
 Route::get('/karyawan/cuti', [KaryawanController::class, 'cuti'])->name('karyawan.cuti');
 Route::post('/karyawan/cuti', [KaryawanController::class, 'ajukanCuti'])->name('karyawan.cuti.ajukan');
 Route::get('/karyawan/slip', [KaryawanController::class, 'slipGaji'])->name('karyawan.slip');
+Route::get('/karyawan/tukar-dinas', [KaryawanController::class, 'tukarDinas'])->name('karyawan.tukar-dinas');
+Route::post('/karyawan/tukar-dinas', [KaryawanController::class, 'ajukanTukarDinas'])->name('karyawan.tukar-dinas.ajukan');
+Route::get('/karyawan/pengajuan-absen', [KaryawanController::class, 'pengajuanAbsen'])->name('karyawan.pengajuan-absen');
+Route::post('/karyawan/pengajuan-absen', [KaryawanController::class, 'ajukanPerbaikanAbsen'])->name('karyawan.pengajuan-absen.ajukan');
+
+
 // ========== Rute Admin (hanya admin) ==========
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -64,6 +72,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/kompensasi', [KompensasiController::class, 'index'])->name('kompensasi.index');
     Route::post('/kompensasi', [KompensasiController::class, 'store'])->name('kompensasi.store');
     Route::get('/slip', [SlipController::class, 'index'])->name('slip.index');
+    Route::post('/slip', [SlipController::class, 'store'])->name('slip.store');
     Route::post('/slip/batch', [SlipController::class, 'batch'])->name('slip.batch');
 
     Route::get('/absensi', [AbsensiController::class, 'index'])->name('absensi.index');
@@ -73,4 +82,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::get('/sync', [SyncController::class, 'index'])->name('sync.index');
     Route::post('/sync/keycloak', [SyncController::class, 'syncKeycloak'])->name('sync.keycloak');
+
+    Route::get('/tukar-dinas', [TukarDinasController::class, 'index'])->name('tukar-dinas.index');
+    Route::put('/tukar-dinas/{id}', [TukarDinasController::class, 'updateStatus'])->name('tukar-dinas.update');
+
+    Route::get('/pengajuan-absen', [PengajuanAbsenController::class, 'index'])->name('pengajuan-absen.index');
+    Route::put('/pengajuan-absen/{id}', [PengajuanAbsenController::class, 'updateStatus'])->name('pengajuan-absen.update');
 });

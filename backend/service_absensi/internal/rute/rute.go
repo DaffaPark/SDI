@@ -14,6 +14,8 @@ func SetupRute(
 	shiftAdminPengendali *pengendali.ShiftPengendali,
 	jadwalAdminPengendali *pengendali.JadwalAdminPengendali,
 	absensiAdminPengendali *pengendali.AbsensiAdminPengendali,
+	tukarDinasPengendali *pengendali.TukarDinasPengendali,
+	pengajuanAbsenPengendali *pengendali.PengajuanAbsenPengendali,
 ) {
 	api := app.Group("/api/v1")
 	api.Get("/health", func(c *fiber.Ctx) error { return c.SendString("OK") })
@@ -25,6 +27,11 @@ func SetupRute(
 	jadwal.Get("/hari-ini", jadwalPengendali.AmbilJadwalHariIni)
 	jadwal.Get("/bulanan", jadwalPengendali.AmbilJadwalBulanan)
 
+	tukarDinas := api.Group("/tukar-dinas")
+	tukarDinas.Use(middleware.AuthMiddleware())
+	tukarDinas.Post("/", tukarDinasPengendali.Buat)          // Karyawan mengajukan
+	tukarDinas.Get("/", tukarDinasPengendali.AmbilSemua)     // Admin melihat semua
+
 	// Rute Absensi (karyawan)
 	absensi := api.Group("/absensi")
 	absensi.Use(middleware.AuthMiddleware())
@@ -32,6 +39,11 @@ func SetupRute(
 	absensi.Post("/pulang", absensiPengendali.AbsenPulang)
 	absensi.Get("/riwayat", absensiPengendali.AmbilRiwayatAbsensi)
 	absensi.Get("/rekap", absensiPengendali.AmbilRekapBulanan)
+
+	pengajuanAbsen := api.Group("/pengajuan-absen")
+	pengajuanAbsen.Use(middleware.AuthMiddleware())
+	pengajuanAbsen.Post("/", pengajuanAbsenPengendali.Buat)
+	pengajuanAbsen.Get("/", pengajuanAbsenPengendali.AmbilSemua)
 
 	// ========== ADMIN ==========
 	admin := api.Group("/admin")
@@ -57,4 +69,16 @@ func SetupRute(
 	absensiAdmin.Put("/:id", absensiAdminPengendali.Update)
 	absensiAdmin.Delete("/:id", absensiAdminPengendali.Hapus)
 	absensiAdmin.Post("/", absensiAdminPengendali.TambahManual)
+
+	adminTukar := admin.Group("/tukar-dinas")
+	adminTukar.Put("/:id", tukarDinasPengendali.UpdateStatus)
+
+	adminPengajuanAbsen := admin.Group("/pengajuan-absen")
+adminPengajuanAbsen.Get("/", pengajuanAbsenPengendali.AmbilSemua)   // ← tambahkan ini
+adminPengajuanAbsen.Put("/:id", pengajuanAbsenPengendali.UpdateStatus)
+
+	// Shift (publik, semua role bisa lihat)
+	shiftPublic := api.Group("/shift")
+	shiftPublic.Use(middleware.AuthMiddleware())
+	shiftPublic.Get("/", shiftAdminPengendali.AmbilSemua)
 }

@@ -16,21 +16,21 @@ func NewPenggajianPengendali(layanan *layanan.PenggajianLayanan) *PenggajianPeng
 }
 
 func (p *PenggajianPengendali) AmbilSlipGaji(c *fiber.Ctx) error {
-	idPegawaiStr := c.Query("id_pegawai")
-	tahunStr := c.Query("tahun")
+    idPegawaiStr := c.Query("id_pegawai")
+    tahunStr := c.Query("tahun")
 
-	idPegawai, _ := strconv.ParseUint(idPegawaiStr, 10, 32)
-	tahun, _ := strconv.Atoi(tahunStr)
+    idPegawai, _ := strconv.ParseUint(idPegawaiStr, 10, 32)
+    tahun, _ := strconv.Atoi(tahunStr)
 
-	if idPegawai == 0 || tahun == 0 {
-		return c.Status(400).JSON(fiber.Map{"pesan": "Parameter tidak lengkap"})
-	}
+    if idPegawai == 0 || tahun == 0 {
+        return c.Status(400).JSON(fiber.Map{"pesan": "Parameter tidak lengkap"})
+    }
 
-	slip, err := p.layanan.AmbilSlipGaji(uint(idPegawai), tahun)
-	if err != nil {
-		return c.Status(500).JSON(fiber.Map{"pesan": "Gagal mengambil slip gaji"})
-	}
-	return c.JSON(slip)
+    slip, err := p.layanan.AmbilSlipGaji(uint(idPegawai), tahun)
+    if err != nil {
+        return c.Status(500).JSON(fiber.Map{"pesan": "Gagal mengambil slip gaji"})
+    }
+    return c.JSON(slip)
 }
 
 func (p *PenggajianPengendali) AmbilKompensasi(c *fiber.Ctx) error {

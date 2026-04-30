@@ -35,4 +35,5 @@ func SetupRute(
 
 	adminSlip := admin.Group("/slip")
 	adminSlip.Post("/batch", slipAdminPengendali.BuatBatch)
+	adminSlip.Post("/", slipAdminPengendali.Buat)
 }

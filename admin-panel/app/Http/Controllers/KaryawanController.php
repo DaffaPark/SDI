@@ -180,6 +180,96 @@ public function slipGaji(Request $request)
         $slip = [];
     }
 
+    if (!is_array($slip)) {
+        $slip = [];
+    }
+
     return view('karyawan.slip', compact('slip', 'idPegawai', 'tahun'));
 }
+
+public function tukarDinas(Request $request)
+{
+    if (!Auth::check() || !session('id_pegawai')) {
+        return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+    }
+
+    $idPegawai = session('id_pegawai');
+
+    // Ambil daftar pegawai (untuk dropdown rekan)
+    $pegawaiList = $this->api->get('/pegawai?batas=1000');
+
+    // Ambil daftar shift (untuk dropdown)
+    $shiftList = $this->api->get('/shift');
+
+    // Ambil riwayat pengajuan
+    try {
+        $pengajuan = $this->api->getWithQuery('/tukar-dinas', ['status' => '']);
+    } catch (\Exception $e) {
+        $pengajuan = [];   // Pastikan array kosong
+    }
+
+    // Jaminan ekstra: jika variabel masih null, ubah menjadi array kosong
+    if (!is_array($pengajuan)) {
+        $pengajuan = [];
+    }
+
+    return view('karyawan.tukar-dinas', compact('pengajuan', 'idPegawai', 'pegawaiList', 'shiftList'));
+}
+
+public function ajukanTukarDinas(Request $request)
+{
+    if (!Auth::check() || !session('id_pegawai')) {
+        return back()->with('error', 'Sesi tidak valid');
+    }
+
+    $request->validate([
+        'id_pegawai_2' => 'required|numeric',
+        'tgl_tukar_1'  => 'required|date',
+        'tgl_tukar_2'  => 'required|date',
+        'id_shift_1'   => 'required|numeric',
+        'id_shift_2'   => 'required|numeric',
+    ]);
+
+    try {
+        $this->api->post('/tukar-dinas', [
+            'id_pegawai_1' => session('id_pegawai'),
+            'id_pegawai_2' => (int) $request->id_pegawai_2,
+            'tgl_tukar_1'  => $request->tgl_tukar_1,
+            'tgl_tukar_2'  => $request->tgl_tukar_2,
+            'id_shift_1'   => (int) $request->id_shift_1,
+            'id_shift_2'   => (int) $request->id_shift_2,
+        ]);
+        return back()->with('success', 'Pengajuan tukar dinas berhasil dikirim');
+    } catch (\Exception $e) {
+        return back()->with('error', 'Gagal: ' . $e->getMessage());
+    }
+}
+
+public function pengajuanAbsen(Request $request)
+{
+    $idPegawai = session('id_pegawai');
+    $pengajuan = $this->api->getWithQuery('/pengajuan-absen', ['id_pegawai' => $idPegawai]);
+    return view('karyawan.pengajuan-absen', compact('pengajuan', 'idPegawai'));
+}
+
+public function ajukanPerbaikanAbsen(Request $request)
+{
+    $request->validate([
+        'tanggal'   => 'required|date',
+        'jam_masuk' => 'required',
+        'jam_pulang'=> 'required',
+        'keterangan'=> 'required',
+    ]);
+
+    $this->api->post('/pengajuan-absen', [
+        'id_pegawai' => session('id_pegawai'),
+        'tanggal'    => $request->tanggal,
+        'jam_masuk'  => $request->jam_masuk,
+        'jam_pulang' => $request->jam_pulang,
+        'keterangan' => $request->keterangan,
+    ]);
+
+    return back()->with('success', 'Pengajuan perbaikan absensi terkirim');
+}
+
 }

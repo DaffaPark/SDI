@@ -15,8 +15,11 @@
                     <li class="nav-item"><a class="nav-link" href="{{ route('jadwal.index') }}">Jadwal</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('cuti.index') }}">Cuti</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('kompensasi.index') }}">Kompensasi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('slip.index') }}">Slip Gaji</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('absensi.index') }}">Absensi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('pengajuan-absen.index') }}">Pengajuan Absen</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('user.index') }}">Akun Pengguna</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ route('tukar-dinas.index') }}">Tukar Dinas</a></li>
                     <li class="nav-item"><a class="nav-link" href="{{ route('sync.index') }}">Sync Keycloak</a></li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Master</a>

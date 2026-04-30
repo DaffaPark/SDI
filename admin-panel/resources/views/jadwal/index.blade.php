@@ -18,10 +18,12 @@
     </div>
 @endif
 
-<!-- Filter -->
+<!-- Filter & Upload Batch -->
 <div class="card mb-4">
+    <div class="card-header bg-primary text-white">Filter & Upload Jadwal</div>
     <div class="card-body">
-        <form method="GET" class="row g-3">
+        <!-- Filter -->
+        <form method="GET" class="row g-3 align-items-end mb-4">
             <div class="col-md-3">
                 <label class="form-label">Unit</label>
                 <select name="id_unit" class="form-select">
@@ -41,33 +43,33 @@
                 <label class="form-label">Tahun</label>
                 <input type="number" name="tahun" value="{{ $tahun }}" class="form-control">
             </div>
-            <div class="col-md-2 d-flex align-items-end">
+            <div class="col-md-2">
                 <button type="submit" class="btn btn-primary">Filter</button>
             </div>
-        </form>
-    </div>
-</div>
-
-<!-- Upload Batch -->
-<div class="card mb-4">
-    <div class="card-header">Upload Batch Jadwal (JSON)</div>
-    <div class="card-body">
-        <form action="{{ route('jadwal.batch') }}" method="POST">
-            @csrf
-            <div class="mb-3">
-                <textarea name="jadwal" class="form-control" rows="8" placeholder='[{"id_pegawai":1,"tanggal":"2026-05-01","id_shift":2}, {"id_pegawai":1,"tanggal":"2026-05-02","id_shift":2}]'></textarea>
-                <small class="text-muted">Masukkan array JSON berisi id_pegawai, tanggal, id_shift.</small>
+            <div class="col-md-3 text-end">
+                <a href="{{ route('jadwal.create') }}" class="btn btn-success">+ Tambah Jadwal</a>
             </div>
-            <button type="submit" class="btn btn-success">Simpan Batch</button>
         </form>
+
+        <!-- Upload Batch -->
+        <div class="card card-body bg-light">
+            <h6 class="card-title">Upload Batch Jadwal (JSON)</h6>
+            <form action="{{ route('jadwal.batch') }}" method="POST">
+                @csrf
+                <div class="mb-3">
+                    <textarea name="jadwal" class="form-control" rows="6" placeholder='[{"id_pegawai":1,"tanggal":"2026-05-01","id_shift":2}, {"id_pegawai":1,"tanggal":"2026-05-02","id_shift":2}]'></textarea>
+                    <small class="text-muted">Masukkan array JSON berisi id_pegawai, tanggal, id_shift.</small>
+                </div>
+                <button type="submit" class="btn btn-success">Simpan Batch</button>
+            </form>
+        </div>
     </div>
 </div>
 
 <!-- Tabel Jadwal -->
 <div class="card">
-    <a href="{{ route('jadwal.create') }}" class="btn btn-success mb-3">+ Tambah Jadwal</a>
-    <div class="card-header">Data Jadwal</div>
-    <div class="card-body">
+    <div class="card-header bg-secondary text-white">Data Jadwal</div>
+    <div class="card-body table-responsive">
         <table class="table table-bordered table-striped">
             <thead>
                 <tr>

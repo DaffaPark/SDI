@@ -12,11 +12,11 @@ class KompensasiController extends Controller
 
     public function index(Request $request)
 {
-    $jenis = $request->get('jenis', 'remunerasi');
+    $jenis     = $request->get('jenis', 'remunerasi');
     $idPegawai = $request->get('id_pegawai');
-    $tahun = $request->get('tahun');
-    $cari = $request->get('cari');
-    $halaman = $request->get('halaman', 1);
+    $tahun     = $request->get('tahun');
+    $cari      = $request->get('cari');
+    $halaman   = $request->get('halaman', 1);
 
     $data = [];
     $total = 0;
@@ -24,21 +24,22 @@ class KompensasiController extends Controller
 
     if ($idPegawai || $tahun || $cari) {
         $response = $this->api->getWithQuery('/admin/kompensasi', array_filter([
-            'jenis' => $jenis,
-            'id_pegawai' => $idPegawai,
-            'tahun' => $tahun,
-            'cari' => $cari,
-            'batas' => 50,
-            'halaman' => $halaman,
+            'jenis'       => $jenis,
+            'id_pegawai'  => $idPegawai,
+            'tahun'       => $tahun,
+            'cari'        => $cari,
+            'batas'       => 50,
+            'halaman'     => $halaman,
         ]));
 
-        $data = $response['data'] ?? [];
+        $data  = $response['data'] ?? [];
         $total = $response['total'] ?? 0;
         $totalHalaman = ceil($total / 50);
     }
 
     return view('kompensasi.index', compact(
-        'data', 'jenis', 'idPegawai', 'tahun', 'cari', 'halaman', 'total', 'totalHalaman'
+        'data', 'jenis', 'idPegawai', 'tahun', 'cari',
+        'halaman', 'total', 'totalHalaman'
     ));
 }
 

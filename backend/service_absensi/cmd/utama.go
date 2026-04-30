@@ -41,10 +41,18 @@ func main() {
 	absensiAdminLayanan := layanan.NewAbsensiAdminLayanan(absensiRepo)
 	absensiAdminPengendali := pengendali.NewAbsensiAdminPengendali(absensiAdminLayanan)
 
+	tukarDinasRepo := repositori.NewTukarDinasRepositori(basisdata.DB)
+	tukarDinasLayanan := layanan.NewTukarDinasLayanan(tukarDinasRepo)
+	tukarDinasPengendali := pengendali.NewTukarDinasPengendali(tukarDinasLayanan)
+
+	pengajuanAbsenRepo := repositori.NewPengajuanAbsenRepositori(basisdata.DB)
+	pengajuanAbsenLayanan := layanan.NewPengajuanAbsenLayanan(pengajuanAbsenRepo)
+	pengajuanAbsenPengendali := pengendali.NewPengajuanAbsenPengendali(pengajuanAbsenLayanan)
+
 	app := fiber.New()
 	app.Use(logger.New())
 
-	rute.SetupRute(app, absensiPengendali, jadwalPengendali, shiftAdminPengendali, jadwalAdminPengendali,absensiAdminPengendali)
+	rute.SetupRute(app, absensiPengendali, jadwalPengendali, shiftAdminPengendali, jadwalAdminPengendali, absensiAdminPengendali, tukarDinasPengendali, pengajuanAbsenPengendali)
 
 	log.Printf("Service Absensi berjalan di port %s", konfig.ServerPort)
 	log.Fatal(app.Listen(":" + konfig.ServerPort))
