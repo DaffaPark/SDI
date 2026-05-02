@@ -39,8 +39,8 @@ func (l *TukarDinasLayanan) Buat(tukar *model.TukarDinas) error {
     return l.repo.Buat(tukar)
 }
 
-func (l *TukarDinasLayanan) AmbilSemua(status string) ([]model.TukarDinasDetail, error) {
-    return l.repo.AmbilSemua(status)
+func (l *TukarDinasLayanan) AmbilSemua(status string, idPegawai uint) ([]model.TukarDinasDetail, error) {
+    return l.repo.AmbilSemua(status, idPegawai)
 }
 
 func (l *TukarDinasLayanan) UpdateStatus(id uint, status string) error {

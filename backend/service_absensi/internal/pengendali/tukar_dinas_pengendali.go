@@ -28,7 +28,10 @@ func (p *TukarDinasPengendali) Buat(c *fiber.Ctx) error {
 
 func (p *TukarDinasPengendali) AmbilSemua(c *fiber.Ctx) error {
     status := c.Query("status")
-    data, err := p.layanan.AmbilSemua(status)
+    idPegawaiStr := c.Query("id_pegawai")
+    idPegawai, _ := strconv.ParseUint(idPegawaiStr, 10, 32)
+
+    data, err := p.layanan.AmbilSemua(status, uint(idPegawai))
     if err != nil {
         return c.Status(500).JSON(fiber.Map{"pesan": "Gagal mengambil data"})
     }

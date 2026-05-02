@@ -32,9 +32,14 @@ func (r *PengajuanRepositori) AmbilPengajuanByID(id uint) (*model.PengajuanCuti,
 	err := r.db.Preload("Kategori").First(&p, id).Error
 	return &p, err
 }
+func (r *PengajuanRepositori) UpdateStatus(idPengajuan uint, status uint) error {
+    return r.db.Model(&model.PengajuanCuti{}).
+        Where("id_pengambilan_cuti = ?", idPengajuan).
+        Update("status_pengambilan", status).Error
+}
 
-func (r *PengajuanRepositori) UpdateStatus(id uint, status uint) error {
-	return r.db.Model(&model.PengajuanCuti{}).Where("id_pengambilan_cuti = ?", id).Update("status_pengambilan", status).Error
+func (r *PengajuanRepositori) UpdateStatusDirect(idPengajuan uint, status uint) error {
+    return r.db.Model(&model.PengajuanCuti{}).Where("id_pengambilan_cuti = ?", idPengajuan).Update("status_pengambilan", status).Error
 }
 
 // AmbilSemuaAdmin mengambil semua pengajuan dengan filter

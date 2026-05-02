@@ -74,8 +74,8 @@ func SetupRute(
 	adminTukar.Put("/:id", tukarDinasPengendali.UpdateStatus)
 
 	adminPengajuanAbsen := admin.Group("/pengajuan-absen")
-adminPengajuanAbsen.Get("/", pengajuanAbsenPengendali.AmbilSemua)   // ← tambahkan ini
-adminPengajuanAbsen.Put("/:id", pengajuanAbsenPengendali.UpdateStatus)
+	adminPengajuanAbsen.Get("/", pengajuanAbsenPengendali.AmbilSemua)   // ← tambahkan ini
+	adminPengajuanAbsen.Put("/:id", pengajuanAbsenPengendali.UpdateStatus)
 
 	// Shift (publik, semua role bisa lihat)
 	shiftPublic := api.Group("/shift")

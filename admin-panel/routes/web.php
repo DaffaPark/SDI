@@ -17,7 +17,7 @@ use App\Http\Controllers\KategoriCutiController;
 use App\Http\Controllers\SlipController;
 use App\Http\Controllers\KaryawanController;
 use App\Http\Controllers\SyncController;
-use App\Http\Controllers\UserController;
+use App\Http\Controllers\KeycloakUserController;
 use App\Http\Controllers\TukarDinasController;
 use App\Http\Controllers\PengajuanAbsenController;
 
@@ -29,21 +29,22 @@ Route::get('/login', [ManualAuthController::class, 'showLoginForm'])->name('logi
 Route::post('/login', [ManualAuthController::class, 'login']);
 Route::post('/logout', [ManualAuthController::class, 'logout'])->name('logout');
 
-// ========== Rute Karyawan (tanpa middleware auth) ==========
-Route::get('/karyawan/dashboard', [KaryawanController::class, 'dashboard'])->name('karyawan.dashboard');
-Route::post('/karyawan/absen/masuk', [KaryawanController::class, 'absenMasuk'])->name('karyawan.absen.masuk');
-Route::post('/karyawan/absen/pulang', [KaryawanController::class, 'absenPulang'])->name('karyawan.absen.pulang');
-Route::get('/karyawan/cuti', [KaryawanController::class, 'cuti'])->name('karyawan.cuti');
-Route::post('/karyawan/cuti', [KaryawanController::class, 'ajukanCuti'])->name('karyawan.cuti.ajukan');
-Route::get('/karyawan/slip', [KaryawanController::class, 'slipGaji'])->name('karyawan.slip');
-Route::get('/karyawan/tukar-dinas', [KaryawanController::class, 'tukarDinas'])->name('karyawan.tukar-dinas');
-Route::post('/karyawan/tukar-dinas', [KaryawanController::class, 'ajukanTukarDinas'])->name('karyawan.tukar-dinas.ajukan');
-Route::get('/karyawan/pengajuan-absen', [KaryawanController::class, 'pengajuanAbsen'])->name('karyawan.pengajuan-absen');
-Route::post('/karyawan/pengajuan-absen', [KaryawanController::class, 'ajukanPerbaikanAbsen'])->name('karyawan.pengajuan-absen.ajukan');
+// ========== Rute Karyawan (semua user yang sudah login, minimal level 1) ==========
+Route::middleware(['auth', 'level:1'])->group(function () {
+    Route::get('/karyawan/dashboard', [KaryawanController::class, 'dashboard'])->name('karyawan.dashboard');
+    Route::post('/karyawan/absen/masuk', [KaryawanController::class, 'absenMasuk'])->name('karyawan.absen.masuk');
+    Route::post('/karyawan/absen/pulang', [KaryawanController::class, 'absenPulang'])->name('karyawan.absen.pulang');
+    Route::get('/karyawan/cuti', [KaryawanController::class, 'cuti'])->name('karyawan.cuti');
+    Route::post('/karyawan/cuti', [KaryawanController::class, 'ajukanCuti'])->name('karyawan.cuti.ajukan');
+    Route::get('/karyawan/slip', [KaryawanController::class, 'slipGaji'])->name('karyawan.slip');
+    Route::get('/karyawan/tukar-dinas', [KaryawanController::class, 'tukarDinas'])->name('karyawan.tukar-dinas');
+    Route::post('/karyawan/tukar-dinas', [KaryawanController::class, 'ajukanTukarDinas'])->name('karyawan.tukar-dinas.ajukan');
+    Route::get('/karyawan/pengajuan-absen', [KaryawanController::class, 'pengajuanAbsen'])->name('karyawan.pengajuan-absen');
+    Route::post('/karyawan/pengajuan-absen', [KaryawanController::class, 'ajukanPerbaikanAbsen'])->name('karyawan.pengajuan-absen.ajukan');
+});
 
-
-// ========== Rute Admin (hanya admin) ==========
-Route::middleware(['auth', 'role:admin'])->group(function () {
+// ========== Rute Admin (level >= 50) ==========
+Route::middleware(['auth', 'level:50'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('pegawai', PegawaiController::class);
     Route::resource('unit', UnitController::class);
@@ -54,7 +55,14 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::resource('shift', ShiftController::class);
     Route::resource('kompensasi', KompensasiController::class);
     Route::resource('kategori-cuti', KategoriCutiController::class);
-    Route::resource('user', UserController::class);
+
+    // Keycloak Users Management
+    Route::get('/keycloak-users', [KeycloakUserController::class, 'index'])->name('keycloak-users.index');
+    Route::get('/keycloak-users/create', [KeycloakUserController::class, 'create'])->name('keycloak-users.create');
+    Route::post('/keycloak-users', [KeycloakUserController::class, 'store'])->name('keycloak-users.store');
+    Route::get('/keycloak-users/{id}/edit', [KeycloakUserController::class, 'edit'])->name('keycloak-users.edit');
+    Route::post('/keycloak-users/{id}/update', [KeycloakUserController::class, 'update'])->name('keycloak-users.update');
+    Route::delete('/keycloak-users/{id}', [KeycloakUserController::class, 'destroy'])->name('keycloak-users.destroy');
 
     // Jadwal
     Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
@@ -65,8 +73,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     // Cuti
     Route::get('/cuti', [CutiController::class, 'index'])->name('cuti.index');
-    Route::put('/cuti/approval/{id}/setujui', [CutiController::class, 'setujui'])->name('cuti.setujui');
-    Route::put('/cuti/approval/{id}/tolak', [CutiController::class, 'tolak'])->name('cuti.tolak');
+    // Approval Cuti (admin langsung ubah status pengajuan)
+Route::put('/cuti/pengajuan/{id}/setujui', [CutiController::class, 'setujui'])->name('cuti.setujui');
+Route::put('/cuti/pengajuan/{id}/tolak', [CutiController::class, 'tolak'])->name('cuti.tolak');
 
     // Kompensasi & Slip
     Route::get('/kompensasi', [KompensasiController::class, 'index'])->name('kompensasi.index');

@@ -22,31 +22,22 @@ class CutiController extends Controller
     }
 
     public function setujui($id, Request $request)
-    {
-        // Asumsikan ID approver diambil dari session atau input
-        $idApprover = session('id_pegawai', 1); // Ganti dengan ID approver sesungguhnya
-        try {
-            $this->api->put('/cuti/approval/' . $id . '/setujui', [
-                'id_approver' => $idApprover,
-                'catatan' => $request->catatan ?? 'Disetujui via sistem',
-            ]);
-            return back()->with('success', 'Pengajuan disetujui');
-        } catch (\Exception $e) {
-            return back()->with('error', 'Gagal menyetujui: ' . $e->getMessage());
-        }
+{
+    try {
+        $this->api->put('/admin/cuti/pengajuan/' . $id . '/status', ['status' => 2]); // 2 = selesai
+        return back()->with('success', 'Pengajuan disetujui');
+    } catch (\Exception $e) {
+        return back()->with('error', 'Gagal menyetujui: ' . $e->getMessage());
     }
+}
 
-    public function tolak($id, Request $request)
-    {
-        $idApprover = session('id_pegawai', 1);
-        try {
-            $this->api->put('/cuti/approval/' . $id . '/tolak', [
-                'id_approver' => $idApprover,
-                'catatan' => $request->catatan ?? 'Ditolak via sistem',
-            ]);
-            return back()->with('success', 'Pengajuan ditolak');
-        } catch (\Exception $e) {
-            return back()->with('error', 'Gagal menolak: ' . $e->getMessage());
-        }
+public function tolak($id, Request $request)
+{
+    try {
+        $this->api->put('/admin/cuti/pengajuan/' . $id . '/status', ['status' => 0]); // 0 = batal
+        return back()->with('success', 'Pengajuan ditolak');
+    } catch (\Exception $e) {
+        return back()->with('error', 'Gagal menolak: ' . $e->getMessage());
     }
+}
 }

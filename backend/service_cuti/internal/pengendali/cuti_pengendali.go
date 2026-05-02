@@ -5,7 +5,7 @@ import (
 	"service_cuti/internal/model"
 	"strconv"
 	"time"
-
+    "log"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -78,9 +78,16 @@ func (p *CutiPengendali) SetujuiApproval(c *fiber.Ctx) error {
 
     var req ApprovalReq
     if err := c.BodyParser(&req); err != nil {
-        return c.Status(400).JSON(fiber.Map{"pesan": "Format request tidak valid"})
+        log.Printf("DEBUG SetujuiApproval - Gagal parsing body: %v", err)
+        return c.Status(400).JSON(fiber.Map{"pesan": "Format request tidak valid", "error": err.Error()})
     }
+
+    // 🔍 Debug: lihat data yang diterima
+    log.Printf("DEBUG SetujuiApproval - Diterima: id_approval=%d, id_approver=%d, catatan=%s",
+        idApproval, req.IDApprover, req.Catatan)
+
     if req.IDApprover == 0 {
+        log.Printf("DEBUG SetujuiApproval - id_approver kosong")
         return c.Status(400).JSON(fiber.Map{"pesan": "ID approver wajib diisi"})
     }
 
@@ -90,8 +97,10 @@ func (p *CutiPengendali) SetujuiApproval(c *fiber.Ctx) error {
     }
 
     if err := p.layanan.SetujuiApproval(uint(idApproval), req.IDApprover, catatan); err != nil {
+        log.Printf("DEBUG SetujuiApproval - Layanan error: %v", err)
         return c.Status(400).JSON(fiber.Map{"pesan": err.Error()})
     }
+
     return c.JSON(fiber.Map{"pesan": "Pengajuan disetujui"})
 }
 

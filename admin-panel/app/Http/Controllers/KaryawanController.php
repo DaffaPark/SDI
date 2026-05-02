@@ -192,8 +192,13 @@ public function tukarDinas(Request $request)
     if (!Auth::check() || !session('id_pegawai')) {
         return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
     }
-
+    
     $idPegawai = session('id_pegawai');
+    try {
+        $pengajuan = $this->api->getWithQuery('/tukar-dinas', ['id_pegawai' => $idPegawai]);
+    } catch (\Exception $e) {
+        $pengajuan = [];
+    }
 
     // Ambil daftar pegawai (untuk dropdown rekan)
     $pegawaiList = $this->api->get('/pegawai?batas=1000');
@@ -248,6 +253,11 @@ public function ajukanTukarDinas(Request $request)
 public function pengajuanAbsen(Request $request)
 {
     $idPegawai = session('id_pegawai');
+    try {
+        $pengajuan = $this->api->getWithQuery('/pengajuan-absen', ['id_pegawai' => $idPegawai]);
+    } catch (\Exception $e) {
+        $pengajuan = [];
+    }
     $pengajuan = $this->api->getWithQuery('/pengajuan-absen', ['id_pegawai' => $idPegawai]);
     return view('karyawan.pengajuan-absen', compact('pengajuan', 'idPegawai'));
 }

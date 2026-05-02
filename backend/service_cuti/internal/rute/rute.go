@@ -23,7 +23,7 @@ func SetupRute(
 	cuti.Get("/pengajuan", cutiPengendali.AmbilPengajuanSaya)
 	cuti.Put("/approval/:id/setujui", middleware.PerluRole("admin", "atasan"), cutiPengendali.SetujuiApproval)
 	cuti.Put("/approval/:id/tolak", middleware.PerluRole("admin", "atasan"), cutiPengendali.TolakApproval)
-
+	
 
 	// Kategori Cuti (publik, semua role bisa lihat)
 kategoriPublic := api.Group("/kategori-cuti")
@@ -44,4 +44,5 @@ kategoriPublic.Get("/", kategoriPengendali.AmbilSemua)
 
 	adminCuti := admin.Group("/cuti")
 	adminCuti.Get("/pengajuan", cutiAdminPengendali.AmbilSemuaPengajuan)
+	adminCuti.Put("/pengajuan/:id/status", cutiAdminPengendali.UpdateStatusPengajuan)
 }

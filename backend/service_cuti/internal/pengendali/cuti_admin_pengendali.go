@@ -32,3 +32,18 @@ func (p *CutiAdminPengendali) AmbilSemuaPengajuan(c *fiber.Ctx) error {
 	}
 	return c.JSON(pengajuan)
 }
+
+func (p *CutiAdminPengendali) UpdateStatusPengajuan(c *fiber.Ctx) error {
+    id, _ := strconv.ParseUint(c.Params("id"), 10, 32)
+    var req struct {
+        Status uint `json:"status"`
+    }
+    if err := c.BodyParser(&req); err != nil {
+        return c.Status(400).JSON(fiber.Map{"pesan": "Format data tidak valid"})
+    }
+    
+    if err := p.layanan.UpdateStatusPengajuan(uint(id), req.Status); err != nil {
+        return c.Status(500).JSON(fiber.Map{"pesan": err.Error()})
+    }
+    return c.JSON(fiber.Map{"pesan": "Status pengajuan berhasil diupdate"})
+}

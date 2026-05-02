@@ -17,11 +17,14 @@ func (r *PengajuanAbsenRepositori) Buat(p *model.PengajuanLupaAbsen) error {
     return r.db.Create(p).Error
 }
 
-func (r *PengajuanAbsenRepositori) AmbilSemua(status string) ([]model.PengajuanLupaAbsen, error) {
+func (r *PengajuanAbsenRepositori) AmbilSemua(status string, idPegawai uint) ([]model.PengajuanLupaAbsen, error) {
     var list []model.PengajuanLupaAbsen
     query := r.db
     if status != "" {
         query = query.Where("status = ?", status)
+    }
+    if idPegawai > 0 {
+        query = query.Where("id_pegawai = ?", idPegawai)
     }
     err := query.Order("dibuat DESC").Find(&list).Error
     return list, err

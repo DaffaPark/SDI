@@ -2,7 +2,6 @@ package layanan
 
 import (
 	"time"
-	"errors"
 	"service_cuti/internal/model"
 	"service_cuti/internal/repositori"
 )
@@ -55,25 +54,37 @@ func (l *CutiLayanan) AmbilPengajuanPegawai(idPegawai uint) ([]model.PengajuanCu
 }
 
 func (l *CutiLayanan) SetujuiApproval(idApproval uint, idApprover uint, catatan *string) error {
-    approval, err := l.approvalRepo.AmbilByID(idApproval)
+    if err := l.approvalRepo.UpdateKeputusan(idApproval, "DISETUJUI", catatan); err != nil {
+        return err
+    }
+
+    idPengajuan, err := l.approvalRepo.GetIDPengajuan(idApproval)
     if err != nil {
         return err
     }
-    if approval.IDApprover != nil && *approval.IDApprover != idApprover {
-        return errors.New("anda tidak berwenang menyetujui pengajuan ini")
+
+    // Update status pengajuan menjadi "selesai" (2)
+    if err := l.pengajuanRepo.UpdateStatus(idPengajuan, 2); err != nil {
+        return err
     }
-    return l.approvalRepo.UpdateKeputusan(idApproval, "DISETUJUI", catatan)
+    return nil
 }
 
 func (l *CutiLayanan) TolakApproval(idApproval uint, idApprover uint, catatan *string) error {
-    approval, err := l.approvalRepo.AmbilByID(idApproval)
+    if err := l.approvalRepo.UpdateKeputusan(idApproval, "DITOLAK", catatan); err != nil {
+        return err
+    }
+
+    idPengajuan, err := l.approvalRepo.GetIDPengajuan(idApproval)
     if err != nil {
         return err
     }
-    if approval.IDApprover != nil && *approval.IDApprover != idApprover {
-        return errors.New("anda tidak berwenang menolak pengajuan ini")
+
+    // Update status pengajuan menjadi "batal" (0)
+    if err := l.pengajuanRepo.UpdateStatus(idPengajuan, 0); err != nil {
+        return err
     }
-    return l.approvalRepo.UpdateKeputusan(idApproval, "DITOLAK", catatan)
+    return nil
 }
 
 func generateKode(n int) string {
@@ -87,4 +98,8 @@ func generateKode(n int) string {
 
 func (l *CutiLayanan) AmbilSemuaAdmin(status string, idUnit uint, bulan, tahun int) ([]model.PengajuanCuti, error) {
 	return l.pengajuanRepo.AmbilSemuaAdmin(status, idUnit, bulan, tahun)
+}
+
+func (l *CutiLayanan) UpdateStatusPengajuan(idPengajuan uint, status uint) error {
+    return l.pengajuanRepo.UpdateStatusDirect(idPengajuan, status)
 }

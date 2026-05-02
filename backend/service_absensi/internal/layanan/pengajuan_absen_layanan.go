@@ -30,8 +30,8 @@ func (l *PengajuanAbsenLayanan) Buat(p *model.PengajuanLupaAbsen) error {
     return l.repo.Buat(p)
 }
 
-func (l *PengajuanAbsenLayanan) AmbilSemua(status string) ([]model.PengajuanLupaAbsen, error) {
-    return l.repo.AmbilSemua(status)
+func (l *PengajuanAbsenLayanan) AmbilSemua(status string, idPegawai uint) ([]model.PengajuanLupaAbsen, error) {
+    return l.repo.AmbilSemua(status, idPegawai)
 }
 
 func (l *PengajuanAbsenLayanan) UpdateStatus(id uint, status string) error {
