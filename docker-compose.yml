@@ -5,9 +5,9 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: sdi_new
-      MYSQL_USER: sdi_user
-      MYSQL_PASSWORD: sdi_pass
+      MYSQL_DATABASE: sdi
+      MYSQL_USER: root
+      MYSQL_PASSWORD: rootpassword
     ports:
       - "3306:3306"
     volumes:

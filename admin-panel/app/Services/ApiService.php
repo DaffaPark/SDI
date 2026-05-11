@@ -10,36 +10,50 @@ class ApiService
 
     public function __construct()
     {
-        $this->baseUrl = env('API_BASE_URL', 'http://localhost/api/v1');
+        $this->baseUrl = config('services.api.base_url', 'http://localhost/api/v1');
     }
 
     public function getWithQuery($endpoint, $query = [])
-{
-    return $this->request('get', $endpoint, [], $query);
-}
-
-private function request($method, $endpoint, $data = [], $query = [])
-{
-    $token = session('access_token');
-    $url = $this->baseUrl . $endpoint;
-
-    $request = Http::withToken($token);
-
-    if (!empty($query)) {
-        $request->withQueryParameters($query);
+    {
+        return $this->request('get', $endpoint, [], $query);
     }
 
-    $response = $request->$method($url, $data);
+    private function request($method, $endpoint, $data = [], $query = [])
+    {
+        $token = session('access_token');
+        $url = $this->baseUrl . $endpoint;
 
-    if ($response->successful()) {
-        return $response->json();
+        $request = Http::withToken($token);
+
+        if (!empty($query)) {
+            $request->withQueryParameters($query);
+        }
+
+        $response = $request->$method($url, $data);
+
+        if ($response->successful()) {
+            return $response->json();
+        }
+
+        throw new \Exception("API Error: " . $response->status() . " - " . $response->body());
     }
 
-    throw new \Exception("API Error: " . $response->status() . " - " . $response->body());
-}
+    public function get($endpoint)
+    {
+        return $this->request('get', $endpoint);
+    }
+    public function post($endpoint, $data)
+    {
+        return $this->request('post', $endpoint, $data);
+    }
+    public function put($endpoint, $data)
+    {
+        return $this->request('put', $endpoint, $data);
+    }
+    public function delete($endpoint)
+    {
+        return $this->request('delete', $endpoint);
+    }
 
-    public function get($endpoint) { return $this->request('get', $endpoint); }
-    public function post($endpoint, $data) { return $this->request('post', $endpoint, $data); }
-    public function put($endpoint, $data) { return $this->request('put', $endpoint, $data); }
-    public function delete($endpoint) { return $this->request('delete', $endpoint); }
+
 }

@@ -80,3 +80,7 @@ func (l *PegawaiLayanan) Hapus(id uint) error {
 	}
 	return l.repo.Hapus(id)
 }
+
+func (l *PegawaiLayanan) AmbilSemuaTanpaBatas() ([]model.Pegawai, error) {
+    return l.repo.AmbilSemuaTanpaBatas()
+}	

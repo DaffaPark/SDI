@@ -98,3 +98,18 @@ Route::put('/cuti/pengajuan/{id}/tolak', [CutiController::class, 'tolak'])->name
     Route::get('/pengajuan-absen', [PengajuanAbsenController::class, 'index'])->name('pengajuan-absen.index');
     Route::put('/pengajuan-absen/{id}', [PengajuanAbsenController::class, 'updateStatus'])->name('pengajuan-absen.update');
 });
+
+Route::prefix('jadwal')->name('jadwal.')->group(function () {
+    Route::get('/', [JadwalController::class, 'index'])->name('index');
+    Route::post('/', [JadwalController::class, 'storeSingle'])->name('store');
+    Route::post('/import', [JadwalController::class, 'import'])->name('import');
+    Route::get('/template', [JadwalController::class, 'downloadTemplate'])->name('template');
+    Route::delete('/', [JadwalController::class, 'destroy'])->name('destroy');
+});
+
+Route::get('/admin/cuti', [PengajuanCutiController::class, 'index'])->name('cuti.index');
+Route::put('/admin/cuti/{id}/setujui', [PengajuanCutiController::class, 'setujui'])->name('cuti.setujui');
+Route::put('/admin/cuti/{id}/tolak', [PengajuanCutiController::class, 'tolak'])->name('cuti.tolak');
+
+Route::post('admin/pengajuan-absen/bulk', [PengajuanAbsenController::class, 'bulkAction'])
+       ->name('pengajuan-absen.bulk');

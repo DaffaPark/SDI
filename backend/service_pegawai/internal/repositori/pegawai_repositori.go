@@ -73,3 +73,9 @@ func (r *PegawaiRepositori) BatchInsertJadwal(jadwal []model.Jadwal) error {
 func (r *PegawaiRepositori) HapusJadwal(idPegawai uint, tanggal string) error {
 	return r.db.Where("id_pegawai = ? AND tgl_jadwal = ?", idPegawai, tanggal).Delete(&model.Jadwal{}).Error
 }
+
+func (r *PegawaiRepositori) AmbilSemuaTanpaBatas() ([]model.Pegawai, error) {
+    var pegawai []model.Pegawai
+    err := r.db.Find(&pegawai).Error
+    return pegawai, err
+}
