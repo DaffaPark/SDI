@@ -1,0 +1,407 @@
+﻿===== C:\laragon\www\TugasAkhir\backend\service_absensi\internal\model\absensi.go =====
+package model
+
+import "time"
+
+type Absensi struct {
+	IDAbsensi        uint       `gorm:"primaryKey;column:id_absensi" json:"id_absensi"`
+	IDPegawai        uint       `gorm:"column:id_pegawai" json:"id_pegawai"`
+	Tanggal          time.Time  `gorm:"column:tgl_absen" json:"tanggal"`
+	JamMasuk         *string    `gorm:"column:jam_masuk" json:"jam_masuk"`
+	LatitudeMasuk    *float64   `gorm:"column:lat_masuk" json:"latitude_masuk"`
+	LongitudeMasuk   *float64   `gorm:"column:long_masuk" json:"longitude_masuk"`
+	JamPulang        *string    `gorm:"column:jam_pulang" json:"jam_pulang"`
+	LatitudePulang   *float64   `gorm:"column:lat_pulang" json:"latitude_pulang"`
+	LongitudePulang  *float64   `gorm:"column:long_pulang" json:"longitude_pulang"`
+	UserEdit         *uint      `gorm:"column:user_edit" json:"user_edit"`
+}
+
+func (Absensi) TableName() string {
+	return "pegawai_absensi"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_absensi\internal\model\jadwal.go =====
+package model
+
+import "time"
+
+type Jadwal struct {
+	IDJadwal  uint      `gorm:"primaryKey;column:id_pegawai_jadwal" json:"id_jadwal"`
+	IDPegawai uint      `gorm:"column:id_pegawai" json:"id_pegawai"`
+	IDShift   uint      `gorm:"column:id_shift_int" json:"id_shift"`
+	Tanggal   time.Time `gorm:"column:tgl_jadwal" json:"tanggal"`
+	Shift     *Shift    `gorm:"foreignKey:IDShift;references:IDShift" json:"shift,omitempty"`
+}
+
+func (Jadwal) TableName() string {
+	return "pegawai_jadwal"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_absensi\internal\model\pengajuan_lupa_absen.go =====
+package model
+
+import "time"
+
+type PengajuanLupaAbsen struct {
+    IDPengajuan   uint      `gorm:"primaryKey;column:id_pengajuan_absen" json:"id_pengajuan"`
+    IDPegawai     uint      `gorm:"column:id_pegawai" json:"id_pegawai"`
+    Tanggal       string    `gorm:"column:tgl_absen" json:"tanggal"`
+    JamMasuk      string    `gorm:"column:jam_absen_masuk" json:"jam_masuk"`
+    JamPulang     string    `gorm:"column:jam_absen_pulang" json:"jam_pulang"`
+    Keterangan    string    `gorm:"column:keterangan" json:"keterangan"`
+    Status        string    `gorm:"default:pending" json:"status"` // pending, disetujui, ditolak
+    Dibuat        time.Time `gorm:"column:dibuat" json:"dibuat"`
+}
+
+func (PengajuanLupaAbsen) TableName() string {
+    return "pegawai_pengajuan_lupa_absen"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_absensi\internal\model\shift.go =====
+package model
+
+type Shift struct {
+	IDShift   uint   `gorm:"primaryKey;column:id_shift" json:"id_shift"`
+	KodeShift string `gorm:"column:kode_shift" json:"kode_shift"`
+	NamaShift string `gorm:"column:nama_shift" json:"nama_shift"`
+	JamMasuk  string `gorm:"column:jam_masuk" json:"jam_masuk"`
+	JamPulang string `gorm:"column:jam_pulang" json:"jam_pulang"`
+	BebanJam  uint   `gorm:"column:beban_jam" json:"beban_jam"`
+	IsLibur   bool   `gorm:"column:is_libur" json:"is_libur"`
+}
+
+func (Shift) TableName() string {
+	return "shift"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_absensi\internal\model\tukar_dinas.go =====
+package model
+
+import "time"
+
+type TukarDinas struct {
+	IDTukarDinas uint      `gorm:"primaryKey;column:id_tukar_dinas" json:"id_tukar_dinas"`
+	IDPegawai1   uint      `gorm:"column:id_pegawai_1" json:"id_pegawai_1"`
+	IDPegawai2   uint      `gorm:"column:id_pegawai_2" json:"id_pegawai_2"`
+	TglTukar1    string    `gorm:"column:tgl_tukar_1" json:"tgl_tukar_1"`
+	TglTukar2    string    `gorm:"column:tgl_tukar_2" json:"tgl_tukar_2"`
+	IDShift1     uint      `gorm:"column:id_shift_1" json:"id_shift_1"`
+	IDShift2     uint      `gorm:"column:id_shift_2" json:"id_shift_2"`
+	Status       string    `gorm:"column:status;default:pending" json:"status"`
+	Dibuat       time.Time `gorm:"column:dibuat" json:"dibuat"`
+	Diubah       time.Time `gorm:"column:diubah" json:"diubah"`
+}
+
+func (TukarDinas) TableName() string {
+	return "pegawai_tukar_dinas"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_absensi\internal\model\tukar_dinas_detail.go =====
+package model
+
+import "time"
+
+type TukarDinasDetail struct {
+	IDTukarDinas uint      `gorm:"column:id_tukar_dinas" json:"id_tukar_dinas"`
+	IDPegawai1   uint      `gorm:"column:id_pegawai_1" json:"id_pegawai_1"`
+	IDPegawai2   uint      `gorm:"column:id_pegawai_2" json:"id_pegawai_2"`
+	TglTukar1    string    `gorm:"column:tgl_tukar_1" json:"tgl_tukar_1"`
+	TglTukar2    string    `gorm:"column:tgl_tukar_2" json:"tgl_tukar_2"`
+	IDShift1     uint      `gorm:"column:id_shift_1" json:"id_shift_1"`
+	IDShift2     uint      `gorm:"column:id_shift_2" json:"id_shift_2"`
+	Status       string    `gorm:"column:status" json:"status"`
+	Dibuat       time.Time `gorm:"column:dibuat" json:"dibuat"`
+	Diubah       time.Time `gorm:"column:diubah" json:"diubah"`
+
+	// Field hasil JOIN
+	NamaPegawai1 string `gorm:"column:nama_pegawai_1" json:"nama_pegawai_1"`
+	NamaPegawai2 string `gorm:"column:nama_pegawai_2" json:"nama_pegawai_2"`
+	KodeShift1   string `gorm:"column:kode_shift_1" json:"kode_shift_1"`
+	KodeShift2   string `gorm:"column:kode_shift_2" json:"kode_shift_2"`
+	NamaShift1   string `gorm:"column:nama_shift_1" json:"nama_shift_1"`
+	NamaShift2   string `gorm:"column:nama_shift_2" json:"nama_shift_2"`
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_cuti\internal\model\approval.go =====
+package model
+
+import "time"
+
+type Approval struct {
+	IDApproval       uint       `gorm:"primaryKey;column:id_approval" json:"id_approval"`
+	IDPengajuan      uint       `gorm:"column:id_pengajuan" json:"id_pengajuan"`
+	Urutan           uint       `gorm:"column:urutan" json:"urutan"`
+	PeranApprover    string     `gorm:"column:peran_approver" json:"peran_approver"`
+	IDApprover       *uint      `gorm:"column:id_approver" json:"id_approver"`
+	Keputusan        string     `gorm:"column:keputusan" json:"keputusan"` // PENDING, DISETUJUI, DITOLAK
+	TanggalKeputusan *time.Time `gorm:"column:tanggal_keputusan" json:"tanggal_keputusan"`
+	Catatan          *string    `gorm:"column:catatan" json:"catatan"`
+}
+
+func (Approval) TableName() string {
+	return "pengajuan_cuti_approval"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_cuti\internal\model\kategori.go =====
+package model
+
+type KategoriCuti struct {
+	IDKategori uint   `gorm:"primaryKey;column:id_kategori" json:"id_kategori"`
+	Nama       string `gorm:"column:nama_kategori" json:"nama"`
+	Jenis      uint   `gorm:"column:jenis" json:"jenis"` // 1=Cuti, 2=Izin, 3=Sakit, 4=Skorsing
+}
+
+func (KategoriCuti) TableName() string {
+	return "kol_kategori_cuti_izin"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_cuti\internal\model\pengajuan.go =====
+package model
+
+import "time"
+
+type PengajuanCuti struct {
+	IDPengajuan     uint      `gorm:"primaryKey;column:id_pengambilan_cuti" json:"id_pengajuan"`
+	KodeEnc         string    `gorm:"column:kode_enc" json:"kode_enc"`
+	IDPegawai       uint      `gorm:"column:id_pegawai" json:"id_pegawai"`
+	TanggalCuti     time.Time `gorm:"column:tgl_cuti" json:"tanggal"`
+	Tahun           uint      `gorm:"column:tahun" json:"tahun"`
+	Jenis           uint      `gorm:"column:jenis" json:"jenis"`
+	IDKategori      uint      `gorm:"column:id_kategori" json:"id_kategori"`
+
+	// Legacy approval fields (tidak digunakan tapi harus diisi)
+	KaUnit            uint      `gorm:"column:ka_unit;default:0"`
+	KonfKaUnit        uint      `gorm:"column:konf_ka_unit;default:0"`
+	KonfKaunitTgl     time.Time `gorm:"column:konf_kaunit_tgl;default:'0000-00-00'"`
+	KabagKabid        uint      `gorm:"column:kabag_kabid;default:0"`
+	KonfKabagKabid    uint      `gorm:"column:konf_kabag_kabid;default:0"`
+	KonfKabagKabidTgl time.Time `gorm:"column:konf_kabag_kabid_tgl;default:'0000-00-00'"`
+	KasubagKasie      uint      `gorm:"column:kasubag_kasie;default:0"`
+	KonfKasubagKasie  uint      `gorm:"column:konf_kasubag_kasie;default:0"`
+	KonfKasubagKasieTgl time.Time `gorm:"column:konf_kasubag_kasie_tgl;default:'0000-00-00'"`
+
+	StatusPengajuan uint      `gorm:"column:status_pengambilan;default:1" json:"status"`
+	KodeShiftAwal   *string   `gorm:"column:kode_shift_awal" json:"kode_shift_awal"`
+	Keterangan      string    `gorm:"column:keterangan;default:'-'" json:"keterangan"`
+	Dibuat          time.Time `gorm:"column:dibuat" json:"dibuat"`
+
+	Kategori *KategoriCuti `gorm:"foreignKey:IDKategori;references:IDKategori" json:"kategori,omitempty"`
+}
+
+func (PengajuanCuti) TableName() string {
+	return "pegawai_pengambilan_cuti"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_pegawai\internal\model\bidang.go =====
+package model
+
+type Bidang struct {
+	IDBidang   uint   `gorm:"primaryKey;column:id_bidang" json:"id_bidang"`
+	NamaBidang string `gorm:"column:nama_bidang" json:"nama_bidang"`
+}
+
+func (Bidang) TableName() string {
+	return "pegawai_bidang"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_pegawai\internal\model\departemen.go =====
+package model
+
+type Departemen struct {
+	IDDepartemen   uint   `gorm:"primaryKey;column:id_departemen" json:"id_departemen"`
+	NamaDepartemen string `gorm:"column:nama_departemen" json:"nama_departemen"`
+	PNS            uint   `gorm:"column:pns" json:"pns"` // tambahan, bisa diabaikan jika tidak perlu
+}
+
+func (Departemen) TableName() string {
+	return "pegawai_departemen"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_pegawai\internal\model\jabatan.go =====
+package model
+
+type Jabatan struct {
+	IDJabatan   uint   `gorm:"primaryKey;column:id_jabatan" json:"id_jabatan"`
+	NamaJabatan string `gorm:"column:nama_jabatan" json:"nama_jabatan"`
+}
+
+func (Jabatan) TableName() string {
+	return "pegawai_jabatan"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_pegawai\internal\model\jadwal.go =====
+package model
+
+import "time"
+
+type Jadwal struct {
+	IDJadwal  uint      `gorm:"primaryKey;column:id_pegawai_jadwal" json:"id_jadwal"`
+	IDPegawai uint      `gorm:"column:id_pegawai" json:"id_pegawai"`
+	IDShift   uint      `gorm:"column:id_shift_int" json:"id_shift"`
+	Tanggal   time.Time `gorm:"column:tgl_jadwal" json:"tanggal"`
+	Shift     *Shift    `gorm:"foreignKey:IDShift;references:IDShift" json:"shift,omitempty"`
+}
+
+func (Jadwal) TableName() string {
+	return "pegawai_jadwal"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_pegawai\internal\model\pegawai.go =====
+package model
+
+import "time"
+
+type Pegawai struct {
+	IDPegawai      uint       `gorm:"primaryKey;column:id_pegawai" json:"id_pegawai"`
+	NIK            *string    `gorm:"column:nik" json:"nik"`
+	NoRek          *string    `gorm:"column:no_rek" json:"no_rek"`
+	NoKTP          string     `gorm:"column:no_ktp;not null" json:"no_ktp"`
+	NamaLengkap    string     `gorm:"column:nama_pegawai;not null" json:"nama_pegawai"`
+	TempatLahir    *string    `gorm:"column:tmp_lahir" json:"tmp_lahir"`
+	TanggalLahir   *time.Time `gorm:"column:tgl_lahir" json:"tgl_lahir"`
+	JenisKelamin   *int       `gorm:"column:jk" json:"jk"`
+	Alamat         *string    `gorm:"column:alamat" json:"alamat"`
+	Telepon        *string    `gorm:"column:telpon" json:"telpon"`
+	IDGolDarah     uint       `gorm:"column:id_golongan_darah;default:5" json:"id_golongan_darah"`
+	IDPendidikan   *uint      `gorm:"column:id_pendidikan" json:"id_pendidikan"`
+	PendTerakhir   *string    `gorm:"column:pend_terakhir" json:"pend_terakhir"`
+	IDStatusKawin  *uint      `gorm:"column:id_status_kawin" json:"id_status_kawin"`
+	NamaPasangan   *string    `gorm:"column:nama_pasangan" json:"nama_pasangan"`
+	JumlahAnak     uint       `gorm:"column:jml_anak;default:0" json:"jml_anak"`
+	TanggalMasuk   *time.Time `gorm:"column:tmt" json:"tmt"`
+	IDUnit         *uint      `gorm:"column:id_unit" json:"id_unit"`
+	IDJabatan      *uint      `gorm:"column:id_jabatan" json:"id_jabatan"`
+	IDBidang       *uint      `gorm:"column:id_bidang" json:"id_bidang"`
+	IDDepartemen   *uint      `gorm:"column:id_departemen" json:"id_departemen"`
+	IDStatusKerja  *uint      `gorm:"column:id_status_kerja" json:"id_status_kerja"`
+	GajiPokok      float64    `gorm:"column:gajih_pokok;default:0" json:"gajih_pokok"`
+	TanggalPensiun *time.Time `gorm:"column:pensiun" json:"pensiun"`
+	Status         uint       `gorm:"column:status;default:1" json:"status"`
+	StatusShift    uint       `gorm:"column:status_shift;default:0" json:"status_shift"`
+	// Field otomatis, tidak perlu diisi via API
+	Dibuat       time.Time `gorm:"->;column:dibuat" json:"-"`
+Diubah       time.Time `gorm:"->;column:diubah" json:"-"`
+	IDEncrypt    string    `gorm:"column:id_encrypt;default:md5(str)" json:"-"`
+	PetugasEntry uint      `gorm:"column:petugas_entry;default:0" json:"-"`
+}
+
+func (Pegawai) TableName() string {
+	return "pegawai"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_pegawai\internal\model\shift.go =====
+package model
+
+type Shift struct {
+	IDShift   uint   `gorm:"primaryKey;column:id_shift" json:"id_shift"`
+	KodeShift string `gorm:"column:kode_shift" json:"kode_shift"`
+	NamaShift string `gorm:"column:nama_shift" json:"nama_shift"`
+}
+func (Shift) TableName() string { return "shift" }
+
+===== C:\laragon\www\TugasAkhir\backend\service_pegawai\internal\model\status_kerja.go =====
+package model
+
+type StatusKerja struct {
+	IDStatusKerja   uint   `gorm:"primaryKey;column:id_status_kerja" json:"id_status_kerja"`
+	NamaStatusKerja string `gorm:"column:nama_status_kerja" json:"nama_status_kerja"`
+}
+
+func (StatusKerja) TableName() string {
+	return "pegawai_status_kerja"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_pegawai\internal\model\unit.go =====
+package model
+
+type UnitKerja struct {
+	IDUnit   uint   `gorm:"primaryKey;column:id_unit" json:"id_unit"`
+	NamaUnit string `gorm:"column:nama_unit" json:"nama_unit"`
+}
+
+func (UnitKerja) TableName() string {
+	return "pegawai_unit"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_pegawai\internal\model\user.go =====
+package model
+
+type User struct {
+	IDUser      uint   `gorm:"primaryKey;column:id_user" json:"id_user"`
+	Username    string `gorm:"column:username" json:"username"`
+	Password    string `gorm:"column:password" json:"-"`
+	NIK         string `gorm:"column:NIK" json:"nik"`
+	IDPegawai   uint   `gorm:"column:id_pegawai" json:"id_pegawai"`
+	IDLevel     uint   `gorm:"column:id_level" json:"id_level"`
+	IDUnit      string `gorm:"column:id_unit" json:"id_unit"`
+	LoginOnline bool   `gorm:"column:login_online" json:"login_online"`
+	Ket         string `gorm:"column:ket" json:"ket"`
+}
+
+func (User) TableName() string {
+	return "user"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_pegawai\internal\model\user_level.go =====
+package model
+
+type UserLevel struct {
+    IDLevel   uint   `gorm:"primaryKey;column:id_level" json:"id_level"`
+    NamaLevel string `gorm:"column:nama_level" json:"nama_level"`
+}
+
+func (UserLevel) TableName() string {
+    return "user_level"
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_penggajian\internal\model\kompensasi.go =====
+package model
+
+type Kompensasi struct {
+    IDKompensasi uint    `gorm:"primaryKey;column:id_remun" json:"id_kompensasi"`
+    IDPegawai    uint    `gorm:"column:id_pegawai" json:"id_pegawai"`
+    NoRek        string  `gorm:"column:no_rek" json:"no_rek"`
+    Tahun        uint    `gorm:"column:tahun" json:"tahun"`
+    Bulan        uint    `gorm:"column:bulan" json:"bulan"`
+    Jumlah       float64 `gorm:"column:remun" json:"jumlah"`
+    Keterangan   string  `gorm:"column:ket" json:"keterangan"`
+}
+
+===== C:\laragon\www\TugasAkhir\backend\service_penggajian\internal\model\slip_gaji.go =====
+package model
+
+type SlipGaji struct {
+	IDSlipGaji       uint    `gorm:"primaryKey;column:id_slip_gaji" json:"id_slip_gaji"`
+	NoRek            string  `gorm:"column:no_rek" json:"no_rek"`
+	Tahun            uint    `gorm:"column:tahun" json:"tahun"`
+	Bulan            uint    `gorm:"column:bulan" json:"bulan"`
+	GajiPokok        float64 `gorm:"column:gaji_pokok;default:0" json:"gaji_pokok"`
+	TjJabatan        float64 `gorm:"column:tj_jabatan;default:0" json:"tj_jabatan"`
+	TjIstriSuami     float64 `gorm:"column:tj_istri_suami;default:0" json:"tj_istri_suami"`
+	TjAnak           float64 `gorm:"column:tj_anak;default:0" json:"tj_anak"`
+	Tkpp             float64 `gorm:"column:tkpp;default:0" json:"tkpp"`
+	TjFungsional     float64 `gorm:"column:tj_fungsional;default:0" json:"tj_fungsional"`
+	TjBeras          float64 `gorm:"column:tj_beras;default:0" json:"tj_beras"`
+	KopSimpWajib     float64 `gorm:"column:kop_simp_wajib;default:0" json:"kop_simp_wajib"`
+	Bank             float64 `gorm:"column:bank;default:0" json:"bank"`
+	PiutangUmum      float64 `gorm:"column:piutang_umum;default:0" json:"piutang_umum"`
+	BajuKain         float64 `gorm:"column:baju_kain;default:0" json:"baju_kain"`
+	Obat             float64 `gorm:"column:obat;default:0" json:"obat"`
+	Lab              float64 `gorm:"column:lab;default:0" json:"lab"`
+	Zakat            float64 `gorm:"column:zakat;default:0" json:"zakat"`
+	Absen            float64 `gorm:"column:absen;default:0" json:"absen"`
+	AngsuranPinjaman float64 `gorm:"column:angsuran_pinjaman_kop;default:0" json:"angsuran_pinjaman_kop"`
+	Sumbangan        float64 `gorm:"column:sumbangan;default:0" json:"sumbangan"`
+	Lainnya          float64 `gorm:"column:lainnya;default:0" json:"lainnya"`
+	Radiologi        float64 `gorm:"column:radiologi;default:0" json:"radiologi"`
+	JhtJpBpjs        float64 `gorm:"column:jht_jp_bpjs;default:0" json:"jht_jp_bpjs"`
+	LainLain         float64 `gorm:"column:lain_lain;default:0" json:"lain_lain"`
+	Jht              float64 `gorm:"column:jht;default:0" json:"jht"`
+	Jp               float64 `gorm:"column:jp;default:0" json:"jp"`
+	Bpjs             float64 `gorm:"column:bpjs;default:0" json:"bpjs"`
+}
+
+func (SlipGaji) TableName() string {
+	return "pegawai_slip_gaji"
+}
+
