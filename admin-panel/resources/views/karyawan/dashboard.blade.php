@@ -40,6 +40,7 @@
         grid-template-columns: 1fr 1fr;
         gap: 18px;
         margin-bottom: 22px;
+        align-items: stretch;
     }
 
     .info-card {
@@ -59,54 +60,23 @@
         gap: 8px;
         font-weight: 700;
         font-size: 13.5px;
+        justify-content: space-between;
+    }
+    .info-card-header .title-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
     .info-card-header i { color: var(--accent); font-size: 16px; }
-    .info-card-body { padding: 22px 20px; flex: 1; }
-
-    /* ── JADWAL CARD ── */
-    .jadwal-shift-name {
-        font-size: 22px;
-        font-weight: 800;
-        color: var(--text-primary);
-        line-height: 1.1;
-    }
-    .jadwal-shift-time {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        margin-top: 10px;
-        padding: 6px 14px;
+    .info-card-header .badge-count {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 10px;
         background: var(--accent-light);
         color: var(--accent-dark);
         border-radius: 50px;
-        font-size: 13px;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
     }
-    .jadwal-shift-code {
-        display: inline-block;
-        padding: 4px 12px;
-        background: #1e293b;
-        color: #fff;
-        border-radius: 6px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        margin-top: 12px;
-    }
-    .jadwal-beban {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        margin-top: 8px;
-        margin-left: 8px;
-        padding: 4px 10px;
-        background: #fef3c7;
-        color: #b45309;
-        border-radius: 6px;
-        font-size: 11px;
-        font-weight: 700;
-    }
+    .info-card-body { padding: 22px 20px; flex: 1; }
 
     /* ── ABSEN CARD ── */
     .absen-card-body {
@@ -218,22 +188,42 @@
         filter: brightness(0.95);
     }
 
-    /* Disabled state */
     .absen-big-btn.disabled,
     .absen-big-btn:disabled {
         background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
-        box-shadow: 0 6px 18px rgba(100,116,139,0.25);
+        box-shadow: none;
         cursor: not-allowed;
     }
     .absen-big-btn.disabled .fp-icon,
-    .absen-big-btn:disabled .fp-icon {
-        animation: none;
-        opacity: 0.85;
-    }
+    .absen-big-btn:disabled .fp-icon { animation: none; opacity: 0.85; }
 
     @keyframes pulseFp {
-        0%, 100% { transform: scale(1); }
-        50%      { transform: scale(1.08); }
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50%      { transform: scale(1.06); opacity: 0.92; }
+    }
+
+    .countdown-box {
+        margin-top: 14px;
+        padding: 10px 14px;
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #b45309;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .countdown-box .cd-time {
+        font-variant-numeric: tabular-nums;
+        background: #f59e0b;
+        color: #fff;
+        padding: 2px 10px;
+        border-radius: 50px;
+        font-size: 12px;
     }
 
     .gps-hint {
@@ -246,23 +236,112 @@
         gap: 5px;
     }
 
-    /* ── COUNTDOWN INFO ── */
-    .countdown-box {
-        margin-top: 14px;
-        padding: 12px 16px;
-        background: #fffbeb;
-        border: 1px solid #fde68a;
-        border-radius: 10px;
-        color: #92400e;
-        font-size: 12.5px;
-        text-align: center;
-        font-weight: 600;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
+    /* ── JADWAL PRESENSI TABLE ── */
+    .jadwal-presensi-wrapper {
+        max-height: 480px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
     }
-    .countdown-box .cd-time { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .jadwal-presensi-wrapper::-webkit-scrollbar { width: 6px; }
+    .jadwal-presensi-wrapper::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+    .jp-table { width: 100%; border-collapse: collapse; }
+    .jp-table thead th {
+        position: sticky;
+        top: 0;
+        background: #f8fafc;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: var(--text-secondary);
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        z-index: 2;
+    }
+    .jp-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.2s;
+    }
+    .jp-table tbody tr:hover { background: #f8faff; }
+    .jp-table tbody tr:last-child { border-bottom: none; }
+    .jp-table tbody td {
+        padding: 10px 14px;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    /* Highlight HARI INI */
+    .jp-row-today {
+        background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%) !important;
+        position: relative;
+    }
+    .jp-row-today::before {
+        content: '';
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 4px;
+        background: var(--accent);
+    }
+    .jp-row-today td { font-weight: 600; }
+    .jp-row-today td:first-child { color: var(--accent-dark); }
+
+    .jp-date {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        white-space: nowrap;
+    }
+    .jp-date .day-num {
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+    .jp-date .day-name {
+        font-size: 10.5px;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+    .jp-row-today .jp-date .day-name { color: var(--accent); font-weight: 700; }
+
+    .jp-badge-today {
+        display: inline-block;
+        padding: 2px 8px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 9.5px;
+        font-weight: 700;
+        border-radius: 50px;
+        margin-left: 6px;
+        vertical-align: middle;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .jp-shift-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 50px;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: var(--accent-light);
+        color: var(--accent-dark);
+    }
+    .jp-shift-pill.libur    { background: #fee2e2; color: #dc2626; }
+    .jp-shift-pill.kuliah   { background: #ede9fe; color: #6d28d9; }
+    .jp-shift-pill.skorsing { background: #fef3c7; color: #b45309; }
+    .jp-shift-pill.empty    { background: #f1f5f9; color: #94a3b8; }
+
+    .jp-time {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+    .jp-row-today .jp-time { color: var(--accent-dark); font-weight: 600; }
 
     /* ── REKAP ── */
     .rekap-grid {
@@ -293,6 +372,7 @@
     @media (max-width: 991.98px) {
         .dashboard-grid { grid-template-columns: 1fr; }
         .rekap-grid { grid-template-columns: repeat(3, 1fr); }
+        .jadwal-presensi-wrapper { max-height: 360px; }
     }
     @media (max-width: 575.98px) {
         .hero-card { padding: 20px; }
@@ -302,6 +382,8 @@
         .absen-big-btn { min-height: 160px; }
         .absen-big-btn .fp-icon { font-size: 60px; }
         .absen-big-btn .fp-label { font-size: 16px; }
+        .jp-table tbody td { padding: 9px 10px; font-size: 12.5px; }
+        .jp-table thead th { padding: 8px 10px; }
     }
 </style>
 @endpush
@@ -330,34 +412,29 @@
                        ATAU sekarang >= (waktu_absen_masuk + beban_jam)
        ────────────────────────────────────────────────────────── */
     $shift          = $jadwal['shift'] ?? null;
-    $jamMasukShift  = $shift['jam_masuk']  ?? null;   // contoh "07:00:00"
+    $jamMasukShift  = $shift['jam_masuk']  ?? null;
     $jamPulangShift = $shift['jam_pulang'] ?? null;
     $bebanJam       = isset($shift['beban_jam']) ? (int) $shift['beban_jam'] : 0;
     $isLibur        = !empty($shift['is_libur']);
 
     $now = \Carbon\Carbon::now();
 
-    // Hitung batas earliest untuk absen masuk
     $earliestMasuk = null;
     if ($jamMasukShift) {
-        $earliestMasuk = \Carbon\Carbon::today()
-            ->setTimeFromTimeString($jamMasukShift)
-            ->subHour();
+        $earliestMasuk = \Carbon\Carbon::today()->setTimeFromTimeString($jamMasukShift)->subHour();
     }
 
-    // Hitung earliest untuk absen pulang
     $earliestPulang = null;
     if ($jamPulangShift) {
         $earliestPulang = \Carbon\Carbon::today()->setTimeFromTimeString($jamPulangShift);
     }
-    // Jika sudah absen masuk & ada beban_jam, hitung waktu beban jam
+
     $earliestPulangByBeban = null;
     if (!empty($todayAbsensi['jam_masuk']) && $bebanJam > 0) {
         $earliestPulangByBeban = \Carbon\Carbon::parse(date('Y-m-d').' '.$todayAbsensi['jam_masuk'])
             ->addHours($bebanJam);
     }
 
-    // Status tombol
     $sudahMasuk  = !empty($todayAbsensi['jam_masuk']);
     $sudahPulang = !empty($todayAbsensi['jam_pulang']);
 
@@ -366,7 +443,6 @@
     if ($shift && !$isLibur && !$sudahMasuk && $earliestMasuk) {
         if ($now->lt($earliestMasuk)) {
             $alasanMasuk = 'Absen masuk dibuka pada ' . $earliestMasuk->format('H:i');
-            $bolehMasuk = false;
         } else {
             $bolehMasuk = true;
         }
@@ -379,13 +455,12 @@
     $bolehPulang  = false;
     $alasanPulang = '';
     if ($sudahMasuk && !$sudahPulang) {
-        $okShiftPulang = $earliestPulang  && $now->gte($earliestPulang);
+        $okShiftPulang = $earliestPulang && $now->gte($earliestPulang);
         $okBebanPulang = $earliestPulangByBeban && $now->gte($earliestPulangByBeban);
 
         if ($okShiftPulang || $okBebanPulang) {
             $bolehPulang = true;
         } else {
-            // Pilih waktu terdekat yang akan membuka tombol pulang
             $candidates = array_filter([$earliestPulang, $earliestPulangByBeban]);
             if (!empty($candidates)) {
                 $next = collect($candidates)->sortBy(fn($d) => $d->timestamp)->first();
@@ -395,13 +470,30 @@
             }
         }
     }
+
+    $namaBulan = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    $bulanIni = $namaBulan[(int) date('n')];
+    $todayStr = date('Y-m-d');
+
+    // ── REORDER jadwalBulanIni: hari ini di paling atas, lalu sisanya ASC ──
+    $jadwalSorted = collect($jadwalBulanIni ?? [])
+        ->sortBy(function($j) use ($todayStr) {
+            $tgl = $j['tanggal'] ?? '';
+            // Hari ini priority 0, lainnya berdasarkan tanggal
+            return $tgl === $todayStr ? '0' : ('1_' . $tgl);
+        })
+        ->values()
+        ->all();
 @endphp
 
-{{-- ── JADWAL & ABSEN ── --}}
+{{-- ── PANEL: ABSEN + JADWAL PRESENSI ── --}}
 <div class="dashboard-grid">
+    {{-- ============ PANEL KIRI: ABSENSI HARI INI ============ --}}
     <div class="info-card">
         <div class="info-card-header">
-            <i class="bi bi-fingerprint"></i> Absensi Hari Ini
+            <div class="title-left">
+                <i class="bi bi-fingerprint"></i> Absensi Hari Ini
+            </div>
         </div>
         <div class="absen-card-body">
             <div class="absen-status-row">
@@ -425,7 +517,6 @@
 
             {{-- ── BIG ABSEN BUTTON ── --}}
             @if(!$sudahMasuk)
-                {{-- Tombol Absen Masuk --}}
                 <button id="absenMasukBtn"
                         class="absen-big-btn masuk {{ !$bolehMasuk ? 'disabled' : '' }}"
                         data-earliest="{{ $earliestMasuk ? $earliestMasuk->toIso8601String() : '' }}"
@@ -447,7 +538,6 @@
                     </div>
                 @endif
             @elseif(!$sudahPulang)
-                {{-- Tombol Absen Pulang --}}
                 <button id="absenPulangBtn"
                         class="absen-big-btn pulang {{ !$bolehPulang ? 'disabled' : '' }}"
                         data-allowed="{{ $bolehPulang ? '1' : '0' }}"
@@ -467,8 +557,7 @@
                 @if($bebanJam > 0 && $earliestPulangByBeban)
                     <div class="gps-hint" style="margin-top:8px">
                         <i class="bi bi-info-circle"></i>
-                        Beban jam kerja: {{ $bebanJam }} jam (selesai
-                        {{ $earliestPulangByBeban->format('H:i') }})
+                        Beban jam kerja: {{ $bebanJam }} jam (selesai {{ $earliestPulangByBeban->format('H:i') }})
                     </div>
                 @endif
             @else
@@ -484,42 +573,98 @@
             <div id="absenStatus" style="margin-top:8px"></div>
         </div>
     </div>
+
+    {{-- ============ PANEL KANAN: JADWAL PRESENSI BULAN INI ============ --}}
     <div class="info-card">
         <div class="info-card-header">
-            <i class="bi bi-calendar-event"></i> Jadwal Hari Ini
+            <div class="title-left">
+                <i class="bi bi-calendar-event"></i> Jadwal Presensi {{ $bulanIni }}
+            </div>
+            <span class="badge-count">{{ count($jadwalSorted) }} jadwal</span>
         </div>
-        <div class="info-card-body">
-            @if($shift)
-                <div class="jadwal-shift-name">{{ $shift['nama_shift'] }}</div>
-                <div class="jadwal-shift-time">
-                    <i class="bi bi-clock"></i>
-                    {{ substr($jamMasukShift ?? '00:00', 0, 5) }} – {{ substr($jamPulangShift ?? '00:00', 0, 5) }}
-                </div>
-                <div>
-                    <span class="jadwal-shift-code">{{ $shift['kode_shift'] ?? '-' }}</span>
-                    @if($bebanJam > 0)
-                        <span class="jadwal-beban">
-                            <i class="bi bi-hourglass"></i> {{ $bebanJam }} jam
-                        </span>
-                    @endif
-                </div>
-            @else
+
+        @if(empty($jadwalSorted))
+            <div class="info-card-body">
                 <div class="alert-modern alert-warning-modern" style="margin:0">
                     <i class="bi bi-exclamation-triangle-fill"></i>
-                    <span>Tidak ada jadwal untuk hari ini. Hubungi admin jika ini kesalahan.</span>
+                    <span>Belum ada jadwal untuk bulan ini. Hubungi admin jika ini kesalahan.</span>
                 </div>
-            @endif
-        </div>
+            </div>
+        @else
+            <div class="jadwal-presensi-wrapper">
+                <table class="jp-table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Shift</th>
+                            <th>Jam Kerja</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($jadwalSorted as $j)
+                            @php
+                                $tgl = $j['tanggal'] ?? '';
+                                $isToday = ($tgl === $todayStr);
+                                $sh = $j['shift'] ?? null;
+
+                                $kode = $sh['kode_shift'] ?? '—';
+                                $nama = $sh['nama_shift'] ?? '—';
+
+                                $shiftClass = '';
+                                if (!empty($sh['is_libur']))    $shiftClass = 'libur';
+                                elseif (!empty($sh['is_kuliah'])) $shiftClass = 'kuliah';
+                                elseif (!empty($sh['is_skorsing'])) $shiftClass = 'skorsing';
+                                elseif (!$sh) $shiftClass = 'empty';
+
+                                $jm = !empty($sh['jam_masuk'])  ? substr($sh['jam_masuk'], 0, 5)  : null;
+                                $jp = !empty($sh['jam_pulang']) ? substr($sh['jam_pulang'], 0, 5) : null;
+
+                                try {
+                                    $carbonDate = \Carbon\Carbon::parse($tgl)->locale('id');
+                                } catch (\Exception $e) {
+                                    $carbonDate = null;
+                                }
+                            @endphp
+                            <tr class="{{ $isToday ? 'jp-row-today' : '' }}">
+                                <td>
+                                    <div class="jp-date">
+                                        <span class="day-num">
+                                            {{ $carbonDate ? $carbonDate->isoFormat('DD MMM') : $tgl }}
+                                            @if($isToday)
+                                                <span class="jp-badge-today">Hari Ini</span>
+                                            @endif
+                                        </span>
+                                        <span class="day-name">
+                                            {{ $carbonDate ? $carbonDate->isoFormat('dddd') : '' }}
+                                        </span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if($sh)
+                                        <span class="jp-shift-pill {{ $shiftClass }}" title="{{ $nama }}">
+                                            {{ $kode }} • {{ $nama }}
+                                        </span>
+                                    @else
+                                        <span class="jp-shift-pill empty">— Tidak ada shift —</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if($jm && $jp && empty($sh['is_libur']))
+                                        <span class="jp-time">{{ $jm }} – {{ $jp }}</span>
+                                    @else
+                                        <span class="jp-time" style="color:#cbd5e1">—</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
     </div>
-
-
 </div>
 
 {{-- ── REKAP BULAN INI ── --}}
-@php
-    $namaBulan = ['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-    $bulanIni = $namaBulan[(int) date('n')];
-@endphp
 <div class="page-header" style="margin-top:24px; margin-bottom:14px">
     <div>
         <h2 class="page-title" style="font-size:18px">Rekap Kehadiran {{ $bulanIni }} {{ date('Y') }}</h2>
@@ -580,10 +725,11 @@
                     if ($jm && $jp) { $sts = ['Lengkap','badge-success']; }
                     elseif ($jm || $jp) { $sts = ['Sebagian','badge-warning']; }
                     else { $sts = ['Tidak Absen','badge-danger']; }
+                    $tglA = $a['tanggal'] ?? $a['tgl_absen'] ?? null;
                 @endphp
                 <tr>
                     <td style="white-space:nowrap; font-weight:600">
-                        {{ \Carbon\Carbon::parse($a['tanggal'])->locale('id')->isoFormat('DD MMM YYYY') }}
+                        {{ $tglA ? \Carbon\Carbon::parse($tglA)->locale('id')->isoFormat('DD MMM YYYY') : '-' }}
                     </td>
                     <td>
                         @if($jm)
@@ -647,7 +793,6 @@
         const btn = document.getElementById(type === 'masuk' ? 'absenMasukBtn' : 'absenPulangBtn');
         if (!btn) return;
 
-        // Validasi front-end: cek apakah tombol diizinkan
         if (btn.dataset.allowed !== '1' || btn.disabled) {
             showStatus('Tombol absen belum aktif sesuai jadwal.', 'warning');
             return;
@@ -690,14 +835,9 @@
     const cdEl     = document.getElementById('countdownMasuk');
     if (masukBtn && cdEl && masukBtn.dataset.earliest) {
         const target = new Date(masukBtn.dataset.earliest).getTime();
-
         const tick = () => {
             const diff = target - Date.now();
-            if (diff <= 0) {
-                // Waktu sudah tiba — reload supaya tombol aktif
-                location.reload();
-                return;
-            }
+            if (diff <= 0) { location.reload(); return; }
             const h = Math.floor(diff / 3600000);
             const m = Math.floor((diff % 3600000) / 60000);
             const s = Math.floor((diff % 60000) / 1000);
@@ -707,6 +847,12 @@
         tick();
         setInterval(tick, 1000);
     }
+
+    /* ── Auto-scroll ke baris "hari ini" pada tabel jadwal presensi ── */
+    /* (Tidak diperlukan karena hari ini sudah di paling atas, tapi
+       kita pastikan wrapper scroll posisi top) */
+    const jpWrap = document.querySelector('.jadwal-presensi-wrapper');
+    if (jpWrap) jpWrap.scrollTop = 0;
 })();
 </script>
 @endpush

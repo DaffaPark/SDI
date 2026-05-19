@@ -113,3 +113,12 @@ Route::put('/admin/cuti/{id}/tolak', [PengajuanCutiController::class, 'tolak'])-
 
 Route::post('admin/pengajuan-absen/bulk', [PengajuanAbsenController::class, 'bulkAction'])
        ->name('pengajuan-absen.bulk');
+
+Route::prefix('jadwal')->name('jadwal.')->group(function () {
+    Route::get('/', [JadwalController::class, 'index'])->name('index');
+    Route::post('/', [JadwalController::class, 'storeSingle'])->name('store');
+    Route::put('/', [JadwalController::class, 'updateSingle'])->name('update');  // ← BARU
+    Route::post('/import', [JadwalController::class, 'import'])->name('import');
+    Route::get('/template', [JadwalController::class, 'downloadTemplate'])->name('template');
+    Route::delete('/', [JadwalController::class, 'destroy'])->name('destroy');
+});
