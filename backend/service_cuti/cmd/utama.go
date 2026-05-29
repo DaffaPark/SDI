@@ -20,8 +20,8 @@ func main() {
 		log.Fatal("Gagal memuat konfigurasi:", err)
 	}
 
-	keycloakCfg := konfigurasi.MuatKeycloakKonfig()
-	middleware.InisialisasiAuth(keycloakCfg)
+	// Inisialisasi middleware JWT internal
+	middleware.InitAuth(konfig.JWTSecret)
 
 	basisdata.SambungkanDB(konfig)
 

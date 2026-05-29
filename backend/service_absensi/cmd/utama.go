@@ -20,33 +20,30 @@ func main() {
 		log.Fatal("Gagal memuat konfigurasi:", err)
 	}
 
-	keycloakCfg := konfigurasi.MuatKeycloakKonfig()
-	middleware.InisialisasiAuth(keycloakCfg)
+	// Inisialisasi middleware JWT internal
+	middleware.InitAuth(konfig.JWTSecret)
 
 	basisdata.SambungkanDB(konfig)
 
 	jadwalRepo := repositori.NewJadwalRepositori(basisdata.DB)
 	absensiRepo := repositori.NewAbsensiRepositori(basisdata.DB)
 	shiftRepo := repositori.NewShiftRepositori(basisdata.DB)
+	tukarDinasRepo := repositori.NewTukarDinasRepositori(basisdata.DB)
+	pengajuanAbsenRepo := repositori.NewPengajuanAbsenRepositori(basisdata.DB)
 
 	jadwalLayanan := layanan.NewJadwalLayanan(jadwalRepo)
 	absensiLayanan := layanan.NewAbsensiLayanan(absensiRepo, jadwalRepo)
 	shiftLayanan := layanan.NewShiftLayanan(shiftRepo)
+	tukarDinasLayanan := layanan.NewTukarDinasLayanan(tukarDinasRepo)
+	pengajuanAbsenLayanan := layanan.NewPengajuanAbsenLayanan(pengajuanAbsenRepo)
+	absensiAdminLayanan := layanan.NewAbsensiAdminLayanan(absensiRepo)
 
 	jadwalPengendali := pengendali.NewJadwalPengendali(jadwalLayanan)
 	absensiPengendali := pengendali.NewAbsensiPengendali(absensiLayanan)
 	shiftAdminPengendali := pengendali.NewShiftPengendali(shiftLayanan)
 	jadwalAdminPengendali := pengendali.NewJadwalAdminPengendali(jadwalLayanan)
-
-	absensiAdminLayanan := layanan.NewAbsensiAdminLayanan(absensiRepo)
 	absensiAdminPengendali := pengendali.NewAbsensiAdminPengendali(absensiAdminLayanan)
-
-	tukarDinasRepo := repositori.NewTukarDinasRepositori(basisdata.DB)
-	tukarDinasLayanan := layanan.NewTukarDinasLayanan(tukarDinasRepo)
 	tukarDinasPengendali := pengendali.NewTukarDinasPengendali(tukarDinasLayanan)
-
-	pengajuanAbsenRepo := repositori.NewPengajuanAbsenRepositori(basisdata.DB)
-	pengajuanAbsenLayanan := layanan.NewPengajuanAbsenLayanan(pengajuanAbsenRepo)
 	pengajuanAbsenPengendali := pengendali.NewPengajuanAbsenPengendali(pengajuanAbsenLayanan)
 
 	app := fiber.New()

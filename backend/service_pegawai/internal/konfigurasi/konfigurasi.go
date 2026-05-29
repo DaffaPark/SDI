@@ -13,6 +13,7 @@ type Konfigurasi struct {
 	DBPassword string
 	DBName     string
 	ServerPort string
+	JWTSecret  string
 }
 
 func MuatKonfigurasi() (*Konfigurasi, error) {
@@ -20,7 +21,6 @@ func MuatKonfigurasi() (*Konfigurasi, error) {
 	if err != nil {
 		return nil, err
 	}
-
 	return &Konfigurasi{
 		DBHost:     os.Getenv("DB_HOST"),
 		DBPort:     os.Getenv("DB_PORT"),
@@ -28,5 +28,6 @@ func MuatKonfigurasi() (*Konfigurasi, error) {
 		DBPassword: os.Getenv("DB_PASSWORD"),
 		DBName:     os.Getenv("DB_NAME"),
 		ServerPort: os.Getenv("SERVER_PORT"),
+		JWTSecret:  os.Getenv("JWT_SECRET"),
 	}, nil
 }

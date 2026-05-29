@@ -34,13 +34,27 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
-    
+
+    // 'keycloak' => [
+    //     'client_id' => env('KEYCLOAK_CLIENT_ID'),
+    //     'client_secret' => env('KEYCLOAK_CLIENT_SECRET'),
+    //     'redirect' => env('KEYCLOAK_REDIRECT_URI'),
+    //     'base_url' => env('KEYCLOAK_BASE_URL'),
+    //     'realm' => env('KEYCLOAK_REALM'),
+    // ],
+
     'keycloak' => [
-        'client_id' => env('KEYCLOAK_CLIENT_ID'),
-        'client_secret' => env('KEYCLOAK_CLIENT_SECRET'),
-        'redirect' => env('KEYCLOAK_REDIRECT_URI'),
         'base_url' => env('KEYCLOAK_BASE_URL'),
-        'realm' => env('KEYCLOAK_REALM'),
+        'realm'    => env('KEYCLOAK_REALM'),
+        'client_id' => env('KEYCLOAK_ADMIN_CLIENT_ID', 'sdi-admin-api'),
+        'client_secret' => env('KEYCLOAK_ADMIN_CLIENT_SECRET'),
     ],
 
+    'api' => [
+        'base_url' => env('API_BASE_URL', 'http://localhost/api/v1'),
+    ],
+
+    'auth_service' => [
+        'url' => env('AUTH_SERVICE_URL', 'http://localhost/auth'),
+    ],
 ];
