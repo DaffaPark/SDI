@@ -20,6 +20,7 @@ use App\Http\Controllers\SyncController;
 use App\Http\Controllers\KeycloakUserController;
 use App\Http\Controllers\TukarDinasController;
 use App\Http\Controllers\PengajuanAbsenController;
+use App\Http\Controllers\AkunController;
 
 // Default redirect
 Route::get('/', fn() => redirect('/login'));
@@ -30,7 +31,7 @@ Route::post('/login', [ManualAuthController::class, 'login']);
 Route::post('/logout', [ManualAuthController::class, 'logout'])->name('logout');
 
 // ========== Rute Karyawan (semua user yang sudah login, minimal level 1) ==========
-Route::middleware(['auth', 'level:1'])->group(function () {
+Route::middleware(['auth', 'level:>=1'])->group(function () {
     Route::get('/karyawan/dashboard', [KaryawanController::class, 'dashboard'])->name('karyawan.dashboard');
     Route::post('/karyawan/absen/masuk', [KaryawanController::class, 'absenMasuk'])->name('karyawan.absen.masuk');
     Route::post('/karyawan/absen/pulang', [KaryawanController::class, 'absenPulang'])->name('karyawan.absen.pulang');
@@ -44,7 +45,7 @@ Route::middleware(['auth', 'level:1'])->group(function () {
 });
 
 // ========== Rute Admin (level >= 50) ==========
-Route::middleware(['auth', 'level:50'])->group(function () {
+Route::middleware(['auth', 'level:7,8,>=50'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::resource('pegawai', PegawaiController::class);
     Route::resource('unit', UnitController::class);
@@ -57,14 +58,9 @@ Route::middleware(['auth', 'level:50'])->group(function () {
     Route::resource('kategori-cuti', KategoriCutiController::class);
 
     // Keycloak Users Management
-    Route::get('/keycloak-users', [KeycloakUserController::class, 'index'])->name('keycloak-users.index');
-    Route::get('/keycloak-users/create', [KeycloakUserController::class, 'create'])->name('keycloak-users.create');
-    Route::post('/keycloak-users', [KeycloakUserController::class, 'store'])->name('keycloak-users.store');
-    Route::get('/keycloak-users/{id}/edit', [KeycloakUserController::class, 'edit'])->name('keycloak-users.edit');
-    Route::post('/keycloak-users/{id}/update', [KeycloakUserController::class, 'update'])->name('keycloak-users.update');
-    Route::delete('/keycloak-users/{id}', [KeycloakUserController::class, 'destroy'])->name('keycloak-users.destroy');
-
-    // Jadwal
+    Route::resource('akun', AkunController::class)->except(['show']);
+    Route::put('/akun/{id}/toggle-status', [AkunController::class, 'toggleStatus'])->name('akun.toggle-status');
+    
     Route::get('/jadwal', [JadwalController::class, 'index'])->name('jadwal.index');
     Route::get('/jadwal/create', [JadwalController::class, 'create'])->name('jadwal.create');
     Route::post('/jadwal/single', [JadwalController::class, 'storeSingle'])->name('jadwal.store');
@@ -74,8 +70,8 @@ Route::middleware(['auth', 'level:50'])->group(function () {
     // Cuti
     Route::get('/cuti', [CutiController::class, 'index'])->name('cuti.index');
     // Approval Cuti (admin langsung ubah status pengajuan)
-Route::put('/cuti/pengajuan/{id}/setujui', [CutiController::class, 'setujui'])->name('cuti.setujui');
-Route::put('/cuti/pengajuan/{id}/tolak', [CutiController::class, 'tolak'])->name('cuti.tolak');
+    Route::put('/cuti/pengajuan/{id}/setujui', [CutiController::class, 'setujui'])->name('cuti.setujui');
+    Route::put('/cuti/pengajuan/{id}/tolak', [CutiController::class, 'tolak'])->name('cuti.tolak');
 
     // Kompensasi & Slip
     Route::get('/kompensasi', [KompensasiController::class, 'index'])->name('kompensasi.index');
@@ -88,9 +84,6 @@ Route::put('/cuti/pengajuan/{id}/tolak', [CutiController::class, 'tolak'])->name
     Route::post('/absensi', [AbsensiController::class, 'store'])->name('absensi.store');
     Route::put('/absensi/{id}', [AbsensiController::class, 'update'])->name('absensi.update');
     Route::delete('/absensi/{id}', [AbsensiController::class, 'destroy'])->name('absensi.destroy');
-
-    Route::get('/sync', [SyncController::class, 'index'])->name('sync.index');
-    Route::post('/sync/keycloak', [SyncController::class, 'syncKeycloak'])->name('sync.keycloak');
 
     Route::get('/tukar-dinas', [TukarDinasController::class, 'index'])->name('tukar-dinas.index');
     Route::put('/tukar-dinas/{id}', [TukarDinasController::class, 'updateStatus'])->name('tukar-dinas.update');

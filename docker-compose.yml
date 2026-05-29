@@ -6,8 +6,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: sdi
-      MYSQL_USER: root
-      MYSQL_PASSWORD: rootpassword
+      MYSQL_USER: sdi
+      MYSQL_PASSWORD: sdiuser
     ports:
       - "3306:3306"
     volumes:
@@ -59,6 +59,107 @@ services:
     networks:
       - sdi-network
 
+  service-auth:
+    build:
+      context: ./backend/service_auth
+      dockerfile: dockerfile
+    container_name: sdi-service-auth
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: sdi
+      DB_PASSWORD: sdiuser
+      DB_NAME: sdi
+      SERVER_PORT: 4000
+      JWT_SECRET: sdi-jwt-secret-key-2026
+    depends_on:
+      - mysql
+    networks:
+      - sdi-network
+
+  service-pegawai:
+    build:
+      context: ./backend/service_pegawai
+      dockerfile: dockerfile
+    container_name: sdi-service-pegawai
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: sdi
+      DB_PASSWORD: sdiuser
+      DB_NAME: sdi
+      SERVER_PORT: 3000
+    depends_on:
+      - mysql
+    networks:
+      - sdi-network
+
+  service-absensi:
+    build:
+      context: ./backend/service_absensi
+      dockerfile: dockerfile
+    container_name: sdi-service-absensi
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: sdi
+      DB_PASSWORD: sdiuser
+      DB_NAME: sdi
+      SERVER_PORT: 3001
+    depends_on:
+      - mysql
+    networks:
+      - sdi-network
+
+  service-cuti:
+    build:
+      context: ./backend/service_cuti
+      dockerfile: dockerfile
+    container_name: sdi-service-cuti
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: sdi
+      DB_PASSWORD: sdiuser
+      DB_NAME: sdi
+      SERVER_PORT: 3002
+    depends_on:
+      - mysql
+    networks:
+      - sdi-network
+
+  service-penggajian:
+    build:
+      context: ./backend/service_penggajian
+      dockerfile: dockerfile
+    container_name: sdi-service-penggajian
+    restart: unless-stopped
+    ports:
+      - "3003:3003"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: sdi
+      DB_PASSWORD: sdiuser
+      DB_NAME: sdi
+      SERVER_PORT: 3003
+    depends_on:
+      - mysql
+    networks:
+      - sdi-network
+
   nginx:
     image: nginx:alpine
     platform: linux/amd64
@@ -69,7 +170,11 @@ services:
     volumes:
       - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
-      - keycloak
+      - service-auth
+      - service-pegawai
+      - service-absensi
+      - service-cuti
+      - service-penggajian
     networks:
       - sdi-network
 

@@ -179,6 +179,13 @@ Simpan. Pegawai akan otomatis terdaftar di Keycloak.
 
 🧪 7. Alur Testing
 Login
-Admin: http://localhost:8000/login → username 912sdi, password rsib2023
+Admin: http://localhost:8000/login → username 912sdi, password 194211
 
-Karyawan: http://localhost:8000/login → username NIK (staff_sdi), password default rsib2026
+Karyawan: http://localhost:8000/login → sdi, password default 909809
+
+docker exec -it sdi-mysql mysql -u root -prootpassword -e "
+SELECT u.id_user, u.username, u.password, u.id_pegawai, 
+       p.no_rek, RIGHT(p.no_rek, 6) as password_default
+FROM sdi.user u 
+JOIN sdi.pegawai p ON u.id_pegawai = p.id_pegawai
+WHERE u.username = '912sdi';"

@@ -1,8 +1,8 @@
 package konfigurasi
 
 import (
+	"fmt"
 	"os"
-	"github.com/joho/godotenv"
 )
 
 type Konfigurasi struct {
@@ -12,12 +12,13 @@ type Konfigurasi struct {
 	DBPassword string
 	DBName     string
 	ServerPort string
+	JWTSecret  string
 }
 
 func MuatKonfigurasi() (*Konfigurasi, error) {
-	err := godotenv.Load()
-	if err != nil {
-		return nil, err
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if jwtSecret == "" {
+		return nil, fmt.Errorf("JWT_SECRET tidak dikonfigurasi")
 	}
 
 	return &Konfigurasi{
@@ -27,19 +28,6 @@ func MuatKonfigurasi() (*Konfigurasi, error) {
 		DBPassword: os.Getenv("DB_PASSWORD"),
 		DBName:     os.Getenv("DB_NAME"),
 		ServerPort: os.Getenv("SERVER_PORT"),
+		JWTSecret:  jwtSecret,
 	}, nil
-}
-
-type KeycloakKonfig struct {
-	URL      string
-	Realm    string
-	ClientID string
-}
-
-func MuatKeycloakKonfig() *KeycloakKonfig {
-	return &KeycloakKonfig{
-		URL:      os.Getenv("KEYCLOAK_URL"),
-		Realm:    os.Getenv("KEYCLOAK_REALM"),
-		ClientID: os.Getenv("KEYCLOAK_CLIENT_ID"),
-	}
 }

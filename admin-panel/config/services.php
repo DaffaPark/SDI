@@ -52,7 +52,9 @@ return [
 
     'api' => [
         'base_url' => env('API_BASE_URL', 'http://localhost/api/v1'),
-        
     ],
 
+    'auth_service' => [
+        'url' => env('AUTH_SERVICE_URL', 'http://localhost/auth'),
+    ],
 ];

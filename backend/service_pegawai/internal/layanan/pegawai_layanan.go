@@ -2,19 +2,16 @@ package layanan
 
 import (
 	"errors"
-	"log"
-	"service_pegawai/internal/keycloak"
 	"service_pegawai/internal/model"
 	"service_pegawai/internal/repositori"
 )
 
 type PegawaiLayanan struct {
-	repo    *repositori.PegawaiRepositori
-	KClient *keycloak.KeycloakClient // ✅ Ekspor field (huruf besar)
+	repo *repositori.PegawaiRepositori
 }
 
-func NewPegawaiLayanan(repo *repositori.PegawaiRepositori, kClient *keycloak.KeycloakClient) *PegawaiLayanan {
-	return &PegawaiLayanan{repo: repo, KClient: kClient} // ✅ Gunakan KClient
+func NewPegawaiLayanan(repo *repositori.PegawaiRepositori) *PegawaiLayanan {
+	return &PegawaiLayanan{repo: repo}
 }
 
 func (l *PegawaiLayanan) AmbilSemua(batas, halaman int) ([]model.Pegawai, error) {
@@ -42,25 +39,7 @@ func (l *PegawaiLayanan) Tambah(pegawai *model.Pegawai) error {
 	if pegawai.NIK == nil || *pegawai.NIK == "" {
 		return errors.New("NIK wajib diisi")
 	}
-	// Simpan ke database
-	if err := l.repo.Tambah(pegawai); err != nil {
-		return err
-	}
-
-	// Daftarkan ke Keycloak
-	go func() {
-		username := *pegawai.NIK
-		email := username + "@gmail.com"
-		password := "rsib2026"
-
-		if err := l.KClient.CreateUser(username, email, password); err != nil { // ✅ Gunakan KClient
-			log.Printf("Gagal mendaftarkan user %s ke Keycloak: %v", username, err)
-		} else {
-			log.Printf("User %s berhasil didaftarkan ke Keycloak", username)
-		}
-	}()
-
-	return nil
+	return l.repo.Tambah(pegawai)
 }
 
 func (l *PegawaiLayanan) Perbarui(pegawai *model.Pegawai) error {
@@ -82,5 +61,5 @@ func (l *PegawaiLayanan) Hapus(id uint) error {
 }
 
 func (l *PegawaiLayanan) AmbilSemuaTanpaBatas() ([]model.Pegawai, error) {
-    return l.repo.AmbilSemuaTanpaBatas()
-}	
+	return l.repo.AmbilSemuaTanpaBatas()
+}

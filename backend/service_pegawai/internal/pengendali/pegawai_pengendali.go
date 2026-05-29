@@ -4,7 +4,6 @@ import (
 	"service_pegawai/internal/layanan"
 	"service_pegawai/internal/model"
 	"strconv"
-	"log"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -120,35 +119,4 @@ func (p *PegawaiPengendali) Hapus(c *fiber.Ctx) error {
 		})
 	}
 	return c.SendStatus(fiber.StatusNoContent)
-}
-
-func (p *PegawaiPengendali) SyncKeycloak(c *fiber.Ctx) error {
-    // Ambil semua pegawai tanpa batas
-    pegawaiList, err := p.layanan.AmbilSemuaTanpaBatas()
-    if err != nil {
-        return c.Status(500).JSON(fiber.Map{"pesan": "Gagal mengambil data pegawai"})
-    }
-
-    var berhasil, gagal int
-    for _, pg := range pegawaiList {
-        if pg.NIK == nil || *pg.NIK == "" {
-            continue
-        }
-        username := *pg.NIK
-        email := username + "@rsib.com"
-        password := "rsib2026"
-
-        if err := p.layanan.KClient.CreateUser(username, email, password); err != nil {
-            log.Printf("Gagal sinkronisasi %s: %v", username, err)
-            gagal++
-        } else {
-            berhasil++
-        }
-    }
-
-    return c.JSON(fiber.Map{
-        "pesan":    "Sinkronisasi selesai",
-        "berhasil": berhasil,
-        "gagal":    gagal,
-    })
 }

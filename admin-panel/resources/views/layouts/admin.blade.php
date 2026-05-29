@@ -438,13 +438,9 @@
         </a>
 
         <div class="nav-label" style="margin-top:6px">Akun & Sistem</div>
-        <a href="{{ route('keycloak-users.index') }}" class="nav-link-item {{ request()->routeIs('keycloak-users.*') ? 'active' : '' }}">
+        <a href="{{ route('akun.index') }}" class="nav-link-item {{ request()->routeIs('akun.*') ? 'active' : '' }}">
             <i class="bi bi-shield-lock"></i> Akun Keycloak
         </a>
-        <a href="{{ route('sync.index') }}" class="nav-link-item {{ request()->routeIs('sync.*') ? 'active' : '' }}">
-            <i class="bi bi-arrow-repeat"></i> Sync Keycloak
-        </a>
-
         <div class="nav-label" style="margin-top:6px">Master Data</div>
         <div class="nav-dropdown-toggle" onclick="toggleDropdown(this)">
             <i class="bi bi-database nav-icon"></i>
