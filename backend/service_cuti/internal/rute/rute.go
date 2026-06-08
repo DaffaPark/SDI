@@ -3,7 +3,6 @@ package rute
 import (
 	"service_cuti/internal/middleware"
 	"service_cuti/internal/pengendali"
-
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -11,23 +10,25 @@ func SetupRute(
 	app *fiber.App,
 	cutiPengendali *pengendali.CutiPengendali,
 	kategoriPengendali *pengendali.KategoriPengendali,
-	cutiAdminPengendali *pengendali.CutiAdminPengendali,
 ) {
 	api := app.Group("/api/v1")
 	api.Get("/health", func(c *fiber.Ctx) error { return c.SendString("OK") })
 
-	// Karyawan
+	api.Use(middleware.AuthMiddleware())
+
 	cuti := api.Group("/cuti")
-	cuti.Use(middleware.AuthMiddleware())
 	cuti.Post("/pengajuan", cutiPengendali.BuatPengajuan)
 	cuti.Get("/pengajuan", cutiPengendali.AmbilPengajuanSaya)
+	cuti.Get("/pengajuan/:id", cutiPengendali.AmbilPengajuanByID)
+	cuti.Post("/pengambilan", cutiPengendali.BuatPengambilan)
+	cuti.Get("/pengambilan", cutiPengendali.AmbilPengambilan)
+	cuti.Get("/sisa", cutiPengendali.AmbilSisaCuti)
+	cuti.Get("/approvals/pending", cutiPengendali.AmbilApprovalPending)
+	cuti.Get("/approval/:id", cutiPengendali.AmbilApprovalByID)
 	cuti.Put("/approval/:id/setujui", cutiPengendali.SetujuiApproval)
 	cuti.Put("/approval/:id/tolak", cutiPengendali.TolakApproval)
 
-	// Admin
 	admin := api.Group("/admin")
-	admin.Use(middleware.AuthMiddleware())
-
 	kategori := admin.Group("/kategori-cuti")
 	kategori.Get("/", kategoriPengendali.AmbilSemua)
 	kategori.Get("/:id", kategoriPengendali.AmbilByID)
@@ -36,6 +37,6 @@ func SetupRute(
 	kategori.Delete("/:id", kategoriPengendali.Hapus)
 
 	adminCuti := admin.Group("/cuti")
-	adminCuti.Get("/pengajuan", cutiAdminPengendali.AmbilSemuaPengajuan)
-	adminCuti.Put("/pengajuan/:id/status", cutiAdminPengendali.UpdateStatusPengajuan)
+	adminCuti.Get("/pengajuan", cutiPengendali.AmbilSemuaPengajuan)
+	adminCuti.Put("/pengajuan/:id/status", cutiPengendali.UpdateStatusPengajuan)
 }

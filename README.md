@@ -183,9 +183,18 @@ Admin: http://localhost:8000/login → username 912sdi, password 194211
 
 Karyawan: http://localhost:8000/login → sdi, password default 909809
 
-docker exec -it sdi-mysql mysql -u root -prootpassword -e "
-SELECT u.id_user, u.username, u.password, u.id_pegawai, 
-       p.no_rek, RIGHT(p.no_rek, 6) as password_default
-FROM sdi.user u 
-JOIN sdi.pegawai p ON u.id_pegawai = p.id_pegawai
-WHERE u.username = '912sdi';"
+# Pertama kali / setelah ubah kode Go
+cd /mnt/c/SDI
+docker compose -f docker-compose.dev.yml up --build -d
+
+# Kalau hanya ubah env di docker-compose (tidak ada perubahan kode)
+docker compose -f docker-compose.dev.yml up -d
+
+# Restart satu service tertentu
+docker compose -f docker-compose.dev.yml restart service-cuti
+
+# Lihat log service tertentu
+docker logs sdi-service-cuti -f
+
+# Matikan semua
+docker compose -f docker-compose.dev.yml down

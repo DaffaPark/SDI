@@ -7,38 +7,35 @@ import (
 )
 
 type KategoriLayanan struct {
-	repo *repositori.KategoriRepositori
+	repo *repositori.KategoriRepo
 }
 
-func NewKategoriLayanan(repo *repositori.KategoriRepositori) *KategoriLayanan {
+func NewKategoriLayanan(repo *repositori.KategoriRepo) *KategoriLayanan {
 	return &KategoriLayanan{repo: repo}
 }
 
 func (l *KategoriLayanan) AmbilSemua() ([]model.KategoriCuti, error) {
-	return l.repo.AmbilSemua()
+	return l.repo.GetAll()
 }
 
 func (l *KategoriLayanan) AmbilByID(id uint) (*model.KategoriCuti, error) {
-	return l.repo.AmbilByID(id)
+	return l.repo.GetByID(id)
 }
 
-func (l *KategoriLayanan) Buat(kategori *model.KategoriCuti) error {
-	if kategori.Nama == "" {
-		return errors.New("Nama kategori wajib diisi")
+func (l *KategoriLayanan) Buat(k *model.KategoriCuti) error {
+	if k.Nama == "" {
+		return errors.New("nama kategori wajib diisi")
 	}
-	if kategori.Jenis == 0 {
-		return errors.New("Jenis kategori wajib dipilih")
-	}
-	return l.repo.Buat(kategori)
+	return l.repo.Create(k)
 }
 
-func (l *KategoriLayanan) Perbarui(kategori *model.KategoriCuti) error {
-	if kategori.IDKategori == 0 {
-		return errors.New("ID kategori tidak valid")
+func (l *KategoriLayanan) Perbarui(k *model.KategoriCuti) error {
+	if k.IDKategori == 0 {
+		return errors.New("ID tidak valid")
 	}
-	return l.repo.Perbarui(kategori)
+	return l.repo.Update(k)
 }
 
 func (l *KategoriLayanan) Hapus(id uint) error {
-	return l.repo.Hapus(id)
+	return l.repo.Delete(id)
 }

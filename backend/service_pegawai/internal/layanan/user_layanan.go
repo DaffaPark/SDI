@@ -3,6 +3,7 @@ package layanan
 import (
 	"service_pegawai/internal/model"
 	"service_pegawai/internal/repositori"
+	"strconv"
 )
 
 type UserLayanan struct {
@@ -13,8 +14,23 @@ func NewUserLayanan(repo *repositori.UserRepositori) *UserLayanan {
 	return &UserLayanan{repo: repo}
 }
 
-func (l *UserLayanan) AmbilSemua(cari string, limit int) ([]model.User, error) {
-	return l.repo.AmbilSemua(cari, limit)
+func (l *UserLayanan) AmbilSemua(levelStr string, minLevelInt int) ([]model.User, error) {
+	var users []model.User
+	var err error
+
+	if levelStr != "" {
+		level, errConv := strconv.ParseUint(levelStr, 10, 32)
+		if errConv != nil {
+			return nil, errConv
+		}
+		users, err = l.repo.GetUsersByLevel(uint(level))
+	} else if minLevelInt > 0 {
+		users, err = l.repo.GetUsersByMinLevel(uint(minLevelInt))
+	} else {
+		// Jika tidak ada filter, ambil semua (atau bisa kosong)
+		users, err = l.repo.GetUsersByMinLevel(0) // level >= 0 = semua
+	}
+	return users, err
 }
 
 func (l *UserLayanan) AmbilByID(id uint) (*model.User, error) {
@@ -51,4 +67,12 @@ func (l *UserLayanan) AmbilSemuaLevel() ([]model.UserLevel, error) {
 
 func (s *UserLayanan) AmbilDenganPagination(cari string, page, perPage int) ([]model.User, int64, error) {
 	return s.repo.AmbilDenganPagination(cari, page, perPage)
+}
+
+func (l *UserLayanan) AmbilApprovers(filters map[string]interface{}) ([]model.User, error) {
+	return l.repo.AmbilApprovers(filters)
+}
+
+func (l *UserLayanan) AmbilSemuaDenganNama(level, minLevel uint) ([]map[string]interface{}, error) {
+	return l.repo.AmbilSemuaDenganNama(level, minLevel)
 }

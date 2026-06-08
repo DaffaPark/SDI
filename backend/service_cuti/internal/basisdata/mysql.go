@@ -11,20 +11,13 @@ import (
 
 var DB *gorm.DB
 
-func SambungkanDB(konfig *konfigurasi.Konfigurasi) {
+func SambungkanDB(cfg *konfigurasi.Config) {
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local",
-		konfig.DBUser,
-		konfig.DBPassword,
-		konfig.DBHost,
-		konfig.DBPort,
-		konfig.DBName,
-	)
-
+		cfg.DBUser, cfg.DBPassword, cfg.DBHost, cfg.DBPort, cfg.DBName)
 	var err error
 	DB, err = gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	if err != nil {
-		log.Fatal("Gagal terhubung ke basis data:", err)
+		log.Fatal("Gagal koneksi database:", err)
 	}
-
-	log.Println("Berhasil terhubung ke basis data")
+	log.Println("Database terhubung")
 }

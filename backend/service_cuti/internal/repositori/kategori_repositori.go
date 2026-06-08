@@ -5,34 +5,30 @@ import (
 	"gorm.io/gorm"
 )
 
-type KategoriRepositori struct {
-	db *gorm.DB
+type KategoriRepo struct { db *gorm.DB }
+
+func NewKategoriRepo(db *gorm.DB) *KategoriRepo { return &KategoriRepo{db: db} }
+
+func (r *KategoriRepo) GetAll() ([]model.KategoriCuti, error) {
+	var list []model.KategoriCuti
+	err := r.db.Find(&list).Error
+	return list, err
 }
 
-func NewKategoriRepositori(db *gorm.DB) *KategoriRepositori {
-	return &KategoriRepositori{db: db}
+func (r *KategoriRepo) GetByID(id uint) (*model.KategoriCuti, error) {
+	var k model.KategoriCuti
+	err := r.db.First(&k, id).Error
+	return &k, err
 }
 
-func (r *KategoriRepositori) AmbilSemua() ([]model.KategoriCuti, error) {
-	var kategori []model.KategoriCuti
-	err := r.db.Find(&kategori).Error
-	return kategori, err
+func (r *KategoriRepo) Create(k *model.KategoriCuti) error {
+	return r.db.Create(k).Error
 }
 
-func (r *KategoriRepositori) AmbilByID(id uint) (*model.KategoriCuti, error) {
-	var kategori model.KategoriCuti
-	err := r.db.First(&kategori, id).Error
-	return &kategori, err
+func (r *KategoriRepo) Update(k *model.KategoriCuti) error {
+	return r.db.Save(k).Error
 }
 
-func (r *KategoriRepositori) Buat(kategori *model.KategoriCuti) error {
-	return r.db.Create(kategori).Error
-}
-
-func (r *KategoriRepositori) Perbarui(kategori *model.KategoriCuti) error {
-	return r.db.Save(kategori).Error
-}
-
-func (r *KategoriRepositori) Hapus(id uint) error {
+func (r *KategoriRepo) Delete(id uint) error {
 	return r.db.Delete(&model.KategoriCuti{}, id).Error
 }

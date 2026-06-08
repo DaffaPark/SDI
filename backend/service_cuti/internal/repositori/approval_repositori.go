@@ -5,52 +5,48 @@ import (
 	"gorm.io/gorm"
 )
 
-type ApprovalRepositori struct {
-	db *gorm.DB
+type ApprovalRepo struct { db *gorm.DB }
+
+func NewApprovalRepo(db *gorm.DB) *ApprovalRepo { return &ApprovalRepo{db: db} }
+
+func (r *ApprovalRepo) Create(a *model.CutiApproval) error {
+	return r.db.Create(a).Error
 }
 
-func NewApprovalRepositori(db *gorm.DB) *ApprovalRepositori {
-	return &ApprovalRepositori{db: db}
+func (r *ApprovalRepo) UpdateKeputusan(id uint, keputusan string, catatan *string) error {
+	updates := map[string]interface{}{"keputusan": keputusan}
+	if catatan != nil {
+		updates["catatan"] = catatan
+	}
+	return r.db.Model(&model.CutiApproval{}).Where("id = ?", id).Updates(updates).Error
 }
 
-func (r *ApprovalRepositori) BuatApproval(approval *model.Approval) error {
-	return r.db.Create(approval).Error
+func (r *ApprovalRepo) FindByID(id uint) (*model.CutiApproval, error) {
+	var a model.CutiApproval
+	err := r.db.First(&a, id).Error
+	return &a, err
 }
 
-func (r *ApprovalRepositori) AmbilApprovalByPengajuan(idPengajuan uint) ([]model.Approval, error) {
-	var approvals []model.Approval
-	err := r.db.Where("id_pengajuan = ?", idPengajuan).Order("urutan ASC").Find(&approvals).Error
-	return approvals, err
+func (r *ApprovalRepo) FindByPengajuan(idPengajuan uint) ([]model.CutiApproval, error) {
+	var list []model.CutiApproval
+	err := r.db.Where("id_pengajuan = ?", idPengajuan).Order("urutan ASC").Find(&list).Error
+	return list, err
 }
 
-func (r *ApprovalRepositori) UpdateKeputusan(idApproval uint, keputusan string, catatan *string) error {
-    updates := map[string]interface{}{
-        "keputusan":          keputusan,
-        "tanggal_keputusan":  gorm.Expr("NOW()"),
-    }
-    if catatan != nil {
-        updates["catatan"] = catatan
-    }
-    return r.db.Model(&model.Approval{}).Where("id_approval = ?", idApproval).Updates(updates).Error
+func (r *ApprovalRepo) GetIDPengajuan(id uint) (uint, error) {
+	var a model.CutiApproval
+	err := r.db.Select("id_pengajuan").First(&a, id).Error
+	return a.IDPengajuan, err
 }
 
-func (r *ApprovalRepositori) FindByID(id uint) (*model.Approval, error) {
-    var approval model.Approval
-    err := r.db.First(&approval, id).Error
-    return &approval, err
+func (r *ApprovalRepo) CekSemuaDisetujui(idPengajuan uint) (bool, error) {
+	var count int64
+	err := r.db.Model(&model.CutiApproval{}).Where("id_pengajuan = ? AND keputusan != ?", idPengajuan, "DISETUJUI").Count(&count).Error
+	return count == 0, err
 }
 
-func (r *ApprovalRepositori) GetIDPengajuan(idApproval uint) (uint, error) {
-    var idPengajuan uint
-    err := r.db.Table("pengajuan_cuti_approval").
-        Select("id_pengajuan").
-        Where("id_approval = ?", idApproval).
-        Scan(&idPengajuan).Error
-    return idPengajuan, err
-}
-
-func (r *ApprovalRepositori) AmbilApprovalByID(id uint) (*model.Approval, error) {
-    var approval model.Approval
-    err := r.db.First(&approval, id).Error
-    return &approval, err
+func (r *ApprovalRepo) AmbilByApprover(idApprover uint) ([]model.CutiApproval, error) {
+	var list []model.CutiApproval
+	err := r.db.Where("id_approver = ? AND keputusan = ?", idApprover, "PENDING").Find(&list).Error
+	return list, err
 }

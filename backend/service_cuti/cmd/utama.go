@@ -20,26 +20,27 @@ func main() {
 		log.Fatal("Gagal memuat konfigurasi:", err)
 	}
 
-	// Inisialisasi middleware JWT internal
 	middleware.InitAuth(konfig.JWTSecret)
-
 	basisdata.SambungkanDB(konfig)
+	db := basisdata.DB
 
-	pengajuanRepo := repositori.NewPengajuanRepositori(basisdata.DB)
-	approvalRepo := repositori.NewApprovalRepositori(basisdata.DB)
-	kategoriRepo := repositori.NewKategoriRepositori(basisdata.DB)
+	pengajuanRepo := repositori.NewPengajuanRepo(db)
+	approvalRepo := repositori.NewApprovalRepo(db)
+	pengambilanRepo := repositori.NewPengambilanRepo(db)
+	kategoriRepo := repositori.NewKategoriRepo(db)
+	pegawaiRepo := repositori.NewPegawaiRepo(db)
 
-	cutiLayanan := layanan.NewCutiLayanan(pengajuanRepo, approvalRepo)
+	cutiLayanan := layanan.NewCutiLayanan(pengajuanRepo, approvalRepo, pengambilanRepo, pegawaiRepo)
 	kategoriLayanan := layanan.NewKategoriLayanan(kategoriRepo)
+	chainLayanan := layanan.NewApprovalChainLayanan(konfig.PegawaiServiceURL)
 
-	cutiPengendali := pengendali.NewCutiPengendali(cutiLayanan)
+	cutiPengendali := pengendali.NewCutiPengendali(cutiLayanan, chainLayanan)
 	kategoriPengendali := pengendali.NewKategoriPengendali(kategoriLayanan)
-	cutiAdminPengendali := pengendali.NewCutiAdminPengendali(cutiLayanan)
 
 	app := fiber.New()
 	app.Use(logger.New())
 
-	rute.SetupRute(app, cutiPengendali, kategoriPengendali, cutiAdminPengendali)
+	rute.SetupRute(app, cutiPengendali, kategoriPengendali)
 
 	log.Printf("Service Cuti berjalan di port %s", konfig.ServerPort)
 	log.Fatal(app.Listen(":" + konfig.ServerPort))

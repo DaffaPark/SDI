@@ -9,27 +9,41 @@ class AkunController extends Controller
 {
     protected $api;
 
-    public function __construct(ApiService $api) { $this->api = $api; }
+    public function __construct(ApiService $api)
+    {
+        $this->api = $api;
+    }
 
     public function index(Request $request)
-{
-    $cari    = $request->get('cari', '');
-    $page    = $request->get('page', 1);
-    $perPage = 20;
+    {
+        $cari    = $request->get('cari', '');
+        $page    = $request->get('page', 1);
+        $perPage = 20;
 
-    $response = $this->api->getWithQuery('/admin/user', [
-        'cari'     => $cari,
-        'page'     => $page,
-        'per_page' => $perPage,
-    ]);
+        $response = $this->api->getWithQuery('/admin/user', [
+            'cari'     => $cari,
+            'page'     => $page,
+            'per_page' => $perPage,
+        ]);
 
-    $users        = $response['data']          ?? [];
-    $total        = $response['total']         ?? 0;
-    $totalHalaman = $response['total_halaman'] ?? 1;
-    $levels       = $this->getLevels();
+        // Normalisasi response
+        $users = [];
+        $total = 0;
+        if (is_array($response)) {
+            if (isset($response['data'])) {
+                $users = $response['data'];
+                $total = $response['total'] ?? count($users);
+            } else {
+                $users = $response;
+                $total = count($users);
+            }
+        }
 
-    return view('akun.index', compact('users', 'cari', 'page', 'perPage', 'total', 'totalHalaman', 'levels'));
-}
+        $totalHalaman = ceil($total / $perPage);
+        $levels = $this->getLevels();
+
+        return view('akun.index', compact('users', 'cari', 'page', 'perPage', 'total', 'totalHalaman', 'levels'));
+    }
 
     public function store(Request $request)
     {
@@ -41,7 +55,7 @@ class AkunController extends Controller
     {
         $user    = $this->api->get('/admin/user/' . $id);
         $pegawai = $this->api->get('/pegawai?limit=1000')['data'] ?? [];
-        $levels  = $this->getLevels();
+        $levels  = $this->getLevels();  // ambil semua level dari API
         return view('akun.edit', compact('user', 'pegawai', 'levels'));
     }
 
@@ -82,11 +96,43 @@ class AkunController extends Controller
         return redirect()->route('akun.index')->with('success', 'Akun dihapus');
     }
 
+    /**
+     * Ambil daftar level dari service_pegawai (endpoint /admin/level)
+     * Jika gagal, gunakan fallback array statis.
+     */
     private function getLevels()
     {
-        // Anda bisa memanggil API dari service_pegawai jika sudah ada endpoint level
-        return [
-            1 => 'Admin', 7 => 'Kepala SDI', 8 => 'Staf SDI', 9 => 'Karyawan', 86 => 'Keuangan'
-        ];
+        try {
+            $response = $this->api->get('/admin/level');
+            // Pastikan response berupa array, jika berbentuk {data: [...]} maka ambil data
+            if (is_array($response) && isset($response['data'])) {
+                $levels = $response['data'];
+            } elseif (is_array($response)) {
+                $levels = $response;
+            } else {
+                $levels = [];
+            }
+
+            // Ubah format menjadi ['id_level' => 'nama_level']
+            $formatted = [];
+            foreach ($levels as $level) {
+                $id = $level['id_level'] ?? $level['id'] ?? 0;
+                $nama = $level['nama_level'] ?? $level['nama'] ?? 'Level ' . $id;
+                if ($id) {
+                    $formatted[$id] = $nama;
+                }
+            }
+            return $formatted;
+        } catch (\Exception $e) {
+            \Log::error('Gagal ambil daftar level: ' . $e->getMessage());
+            // Fallback hardcoded jika API error
+            return [
+                1 => 'Admin',
+                7 => 'Kepala SDI',
+                8 => 'Staf SDI',
+                9 => 'Karyawan',
+                86 => 'Keuangan',
+            ];
+        }
     }
 }

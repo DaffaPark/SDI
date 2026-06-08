@@ -521,8 +521,8 @@
         </a>
 
         <div class="nav-label" style="margin-top:6px">Pengajuan</div>
-        <a href="{{ route('karyawan.cuti') }}"
-           class="nav-link-item {{ request()->routeIs('karyawan.cuti*') ? 'active' : '' }}">
+        <a href="{{ route('cuti.index') }}"
+        class="nav-link-item {{ request()->routeIs('cuti.*') ? 'active' : '' }}">
             <i class="bi bi-calendar-check"></i> Cuti / Izin
         </a>
 

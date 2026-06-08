@@ -638,7 +638,7 @@
                                 @if(!empty($p['pegawai']['nik']))
                                     <div class="nik">NIK: {{ $p['pegawai']['nik'] }}</div>
                                 @else
-                                    <div class="nik">ID: {{ $p['id_pegawai'] }}</div>
+                                    <div class="nik">ID: {{ $p['id_pegawai'] ?? '-' }}</div>
                                 @endif
                             </div>
                         </div>
@@ -662,21 +662,21 @@
                             <button type="button" class="btn-act detail"
                                     data-detail='@json($detailData)'
                                     @if($st === 1)
-                                        data-approve-url="{{ route('cuti.setujui', $p['id_pengajuan']) }}"
-                                        data-reject-url="{{ route('cuti.tolak', $p['id_pengajuan']) }}"
+                                        data-approve-url="{{ route('admin.cuti.setujui', $p['id_pengajuan']) }}"
+                                        data-reject-url="{{ route('admin.cuti.tolak', $p['id_pengajuan']) }}"
                                     @endif>
                                 <i class="bi bi-eye-fill"></i> Detail
                             </button>
                             @if($st === 1)
                                 <button type="button" class="btn-act approve"
                                         data-confirm="approve"
-                                        data-action="{{ route('cuti.setujui', $p['id_pengajuan']) }}"
+                                        data-action="{{ route('admin.cuti.setujui', $p['id_pengajuan']) }}"
                                         data-nama="{{ $namaDisp }}">
                                     <i class="bi bi-check-lg"></i> Setujui
                                 </button>
                                 <button type="button" class="btn-act reject"
                                         data-confirm="reject"
-                                        data-action="{{ route('cuti.tolak', $p['id_pengajuan']) }}"
+                                        data-action="{{ route('admin.cuti.tolak', $p['id_pengajuan']) }}"
                                         data-nama="{{ $namaDisp }}">
                                     <i class="bi bi-x-lg"></i> Tolak
                                 </button>

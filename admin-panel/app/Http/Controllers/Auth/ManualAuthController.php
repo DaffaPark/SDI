@@ -31,6 +31,8 @@ class ManualAuthController extends Controller
     }
 
     $data = $response->json();
+    \Log::info('Login response:', $data); // tambahkan ini
+    session()->put('id_pegawai', $data['id_pegawai']);
 
     // Simpan session
     session()->put('access_token', $data['access_token']);

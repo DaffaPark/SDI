@@ -18,35 +18,23 @@ func NewUserPengendali(layanan *layanan.UserLayanan) *UserPengendali {
 	return &UserPengendali{layanan: layanan}
 }
 
-func (p *UserPengendali) AmbilSemua(c *fiber.Ctx) error {
-	cari := c.Query("cari", "")
-	page, _ := strconv.Atoi(c.Query("page", "1"))
-	perPage, _ := strconv.Atoi(c.Query("per_page", "20"))
-
-	if page < 1 {
-		page = 1
+func (u *UserPengendali) AmbilSemua(c *fiber.Ctx) error {
+	levelStr := c.Query("level")
+	minLevelStr := c.Query("min_level")
+	var level, minLevel uint
+	if levelStr != "" {
+		l, _ := strconv.ParseUint(levelStr, 10, 32)
+		level = uint(l)
 	}
-	if perPage < 1 || perPage > 100 {
-		perPage = 20
+	if minLevelStr != "" {
+		ml, _ := strconv.ParseUint(minLevelStr, 10, 32)
+		minLevel = uint(ml)
 	}
-
-	users, total, err := p.layanan.AmbilDenganPagination(cari, page, perPage)
+	users, err := u.layanan.AmbilSemuaDenganNama(level, minLevel)
 	if err != nil {
-		return c.Status(500).JSON(fiber.Map{"pesan": "Gagal mengambil data user"})
+		return c.Status(500).JSON(fiber.Map{"pesan": err.Error()})
 	}
-
-	totalHalaman := int(total) / perPage
-	if int(total)%perPage != 0 {
-		totalHalaman++
-	}
-
-	return c.JSON(fiber.Map{
-		"data":          users,
-		"total":         total,
-		"page":          page,
-		"per_page":      perPage,
-		"total_halaman": totalHalaman,
-	})
+	return c.JSON(users)
 }
 
 func (p *UserPengendali) AmbilByID(c *fiber.Ctx) error {
@@ -74,35 +62,35 @@ func (p *UserPengendali) Buat(c *fiber.Ctx) error {
 }
 
 func (p *UserPengendali) Perbarui(c *fiber.Ctx) error {
-    id, _ := strconv.ParseUint(c.Params("id"), 10, 32)
+	id, _ := strconv.ParseUint(c.Params("id"), 10, 32)
 
-    var input struct {
-        Username string `json:"username"`
-        IDLevel  uint   `json:"id_level"`
-        IDUnit   string `json:"id_unit"`
-        Password string `json:"password"`
-    }
+	var input struct {
+		Username string `json:"username"`
+		IDLevel  uint   `json:"id_level"`
+		IDUnit   string `json:"id_unit"`
+		Password string `json:"password"`
+	}
 
-    if err := c.BodyParser(&input); err != nil {
-        return c.Status(400).JSON(fiber.Map{"pesan": "Format data tidak valid"})
-    }
+	if err := c.BodyParser(&input); err != nil {
+		return c.Status(400).JSON(fiber.Map{"pesan": "Format data tidak valid"})
+	}
 
-    user := &model.User{
-        IDUser:   uint(id),
-        Username: input.Username,
-        IDLevel:  input.IDLevel,
-        IDUnit:   input.IDUnit,
-    }
+	user := &model.User{
+		IDUser:   uint(id),
+		Username: input.Username,
+		IDLevel:  input.IDLevel,
+		IDUnit:   input.IDUnit,
+	}
 
-    // Hash password jika diisi
-    if input.Password != "" {
-        user.Password = fmt.Sprintf("%x", md5.Sum([]byte(input.Password)))
-    }
+	// Hash password jika diisi
+	if input.Password != "" {
+		user.Password = fmt.Sprintf("%x", md5.Sum([]byte(input.Password)))
+	}
 
-    if err := p.layanan.Perbarui(user); err != nil {
-        return c.Status(500).JSON(fiber.Map{"pesan": "Gagal memperbarui user"})
-    }
-    return c.JSON(fiber.Map{"pesan": "Berhasil diperbarui"})
+	if err := p.layanan.Perbarui(user); err != nil {
+		return c.Status(500).JSON(fiber.Map{"pesan": "Gagal memperbarui user"})
+	}
+	return c.JSON(fiber.Map{"pesan": "Berhasil diperbarui"})
 }
 
 func (p *UserPengendali) ToggleStatus(c *fiber.Ctx) error {
@@ -127,4 +115,38 @@ func (p *UserPengendali) AmbilSemuaLevel(c *fiber.Ctx) error {
 		return c.Status(500).JSON(fiber.Map{"pesan": "Gagal mengambil data level"})
 	}
 	return c.JSON(levels)
+}
+
+// AmbilApprovers - Query users untuk approval chain
+// GET /admin/users/approvers?id_unit={unit}&level={level}&min_level={level}
+func (p *UserPengendali) AmbilApprovers(c *fiber.Ctx) error {
+	idUnitStr := c.Query("id_unit", "")
+	levelStr := c.Query("level", "")
+	minLevelStr := c.Query("min_level", "")
+
+	var filters map[string]interface{}
+	filters = make(map[string]interface{})
+
+	if idUnitStr != "" {
+		filters["id_unit"] = idUnitStr
+	}
+
+	if levelStr != "" {
+		if level, err := strconv.ParseUint(levelStr, 10, 32); err == nil {
+			filters["id_level"] = uint(level)
+		}
+	}
+
+	if minLevelStr != "" {
+		if minLevel, err := strconv.ParseUint(minLevelStr, 10, 32); err == nil {
+			filters["min_level"] = uint(minLevel)
+		}
+	}
+
+	users, err := p.layanan.AmbilApprovers(filters)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"pesan": "Gagal mengambil data approvers"})
+	}
+
+	return c.JSON(users)
 }

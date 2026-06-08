@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
+        /* (style sama seperti sebelumnya, tidak diubah) */
         :root {
             --sidebar-width: 260px;
             --sidebar-collapsed: 0px;
@@ -422,7 +423,8 @@
         <a href="{{ route('pengajuan-absen.index') }}" class="nav-link-item {{ request()->routeIs('pengajuan-absen.*') ? 'active' : '' }}">
             <i class="bi bi-clock-history"></i> Pengajuan Absen
         </a>
-        <a href="{{ route('cuti.index') }}" class="nav-link-item {{ request()->routeIs('cuti.*') ? 'active' : '' }}">
+        <!-- Perbaikan: ganti route cuti.index dengan admin.cuti.index -->
+        <a href="{{ route('admin.cuti.index') }}" class="nav-link-item {{ request()->routeIs('admin.cuti.*') ? 'active' : '' }}">
             <i class="bi bi-calendar-check"></i> Cuti
         </a>
         <a href="{{ route('tukar-dinas.index') }}" class="nav-link-item {{ request()->routeIs('tukar-dinas.*') ? 'active' : '' }}">

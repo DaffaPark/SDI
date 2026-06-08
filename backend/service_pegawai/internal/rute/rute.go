@@ -20,7 +20,7 @@ func SetupRute(
 	api := app.Group("/api/v1")
 	api.Get("/health", func(c *fiber.Ctx) error { return c.SendString("OK") })
 
-	// Rute Pegawai
+	// ========== PEGAWAI (dengan auth) ==========
 	pegawai := api.Group("/pegawai")
 	pegawai.Use(middleware.AuthMiddleware())
 	pegawai.Get("/", pegawaiPengendali.AmbilSemua)
@@ -30,7 +30,7 @@ func SetupRute(
 	pegawai.Put("/:id", pegawaiPengendali.Perbarui)
 	pegawai.Delete("/:id", pegawaiPengendali.Hapus)
 
-	// Admin routes
+	// ========== ADMIN (semua di bawah /api/v1/admin) ==========
 	admin := api.Group("/admin")
 	admin.Use(middleware.AuthMiddleware())
 
@@ -74,8 +74,10 @@ func SetupRute(
 	statusKerja.Put("/:id", statusKerjaPengendali.Perbarui)
 	statusKerja.Delete("/:id", statusKerjaPengendali.Hapus)
 
-	// User & Level
+	// ========== USER MANAGEMENT ==========
 	user := admin.Group("/user")
+	// Endpoint khusus approvers (untuk service_cuti), harus sebelum /:id
+	user.Get("/approvers", userPengendali.AmbilApprovers)
 	user.Get("/", userPengendali.AmbilSemua)
 	user.Get("/:id", userPengendali.AmbilByID)
 	user.Post("/", userPengendali.Buat)
@@ -83,6 +85,11 @@ func SetupRute(
 	user.Put("/:id/toggle-status", userPengendali.ToggleStatus)
 	user.Delete("/:id", userPengendali.Hapus)
 
+	// Level
 	level := admin.Group("/level")
 	level.Get("/", userPengendali.AmbilSemuaLevel)
+
+	// ⭐ Endpoint untuk service_cuti (filter by level dan min_level)
+	// Menggunakan userPengendali.AmbilSemua yang sudah mendukung query parameter
+	admin.Get("/users", userPengendali.AmbilSemua)
 }
